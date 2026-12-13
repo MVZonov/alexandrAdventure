@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Макеты комиксов — Пятница Александра</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;padding:24px;background:#0c1728;color:#fff;
+    font-family:"Segoe UI",system-ui,Arial,sans-serif}
+  h1{margin:0 0 6px;color:#ffcc4d;font-size:26px}
+  .lead{margin:0 0 20px;color:#b9c7dd;font-size:14px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;max-width:1240px}
+  .mock h2{margin:0 0 8px;font-size:14px;letter-spacing:.06em;color:#ffd166;text-transform:uppercase}
+  .page{background:#fff8e7;border:4px solid #101828;border-radius:10px;padding:10px;
+    box-shadow:8px 8px 0 rgba(0,0,0,.45);color:#101828}
+  .panel{border:3px solid #101828;border-radius:6px;background:#fffdf5;padding:8px;margin-bottom:8px;position:relative}
+  .row{display:flex;gap:8px;align-items:flex-start}
+  figure{margin:0;flex:1;min-width:0}
+  figure img{width:100%;height:120px;object-fit:cover;display:block;border:2px solid #101828;border-radius:4px}
+  figcaption{font-size:10px;font-weight:800;text-align:center;padding-top:3px;color:#b02418}
+  .bubble{position:relative;background:#fff;border:2px solid #101828;border-radius:10px;
+    padding:6px 8px;font-size:11px;font-weight:700;line-height:1.25;margin-top:6px}
+  .bubble:after{content:"";position:absolute;left:18px;bottom:-7px;width:10px;height:10px;background:#fff;
+    border-left:2px solid #101828;border-bottom:2px solid #101828;transform:rotate(-45deg)}
+  .caption{background:#ffd166;border:2px solid #101828;border-radius:4px;padding:6px 8px;
+    font-size:10px;font-weight:800;line-height:1.3;margin-top:8px}
+  .burst{display:inline-block;background:#ffd166;border:3px solid #101828;border-radius:6px;
+    padding:4px 10px;font-size:15px;font-weight:900;color:#b02418;transform:rotate(-4deg);
+    box-shadow:4px 4px 0 rgba(0,0,0,.35);margin:8px 0}
+  .phone{width:78px;flex:0 0 auto;border:3px solid #101828;border-radius:10px;background:#101828;padding:6px}
+  .phone i{display:block;height:96px;background:#7fd1ff;border-radius:3px}
+  .big{height:180px}
+  .small img{height:84px}
+  .caption b{color:#101828}
+  .hint{margin:14px 0 0;color:#9fb0c9;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Макеты комиксов</h1>
+<p class="lead">Три варианта подачи. Скажи букву — внедрю выбранный стиль во все брифинги и финалы.</p>
+
+<div class="grid">
+  <section class="mock">
+    <h2>Вариант A · Классика</h2>
+    <div class="page">
+      <div class="panel">
+        <div class="row">
+          <figure><img src="mockups/alex.jpg" alt="Александр"><figcaption>Александр</figcaption>
+            <div class="bubble">Смена всё. Пивко?</div></figure>
+          <figure><img src="mockups/ruslan.jpg" alt="Руслан"><figcaption>Руслан</figcaption>
+            <div class="bubble">Столик занят, жду!</div></figure>
+        </div>
+      </div>
+      <div class="caption">18:00. Сварщик и IT-шник созвонились и договорились о BeerMug.</div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <h2>Вариант B · Звонок</h2>
+    <div class="page">
+      <div class="panel">
+        <div class="row">
+          <figure><img class="big" src="mockups/ruslan.jpg" alt="Руслан"><figcaption>Руслан · на связи</figcaption></figure>
+          <div class="phone"><i></i></div>
+        </div>
+        <div class="bubble">Санёк, на «Воднике» парад турникменов! Иди аккуратнее.</div>
+      </div>
+      <div class="caption">Руслан звонит с работы и предупреждает об опасностях пятницы.</div>
+    </div>
+  </section>
+
+  <section class="mock">
+    <h2>Вариант C · Экшен</h2>
+    <div class="page">
+      <div class="panel">
+        <div class="row small">
+          <figure><img src="mockups/ruslan.jpg" alt="Руслан"><figcaption>Руслан</figcaption></figure>
+          <figure><img src="mockups/alex.jpg" alt="Александр"><figcaption>Санёк</figcaption></figure>
+          <figure><img src="mockups/vitya.jpg" alt="Витя"><figcaption>Витя</figcaption></figure>
+        </div>
+        <div class="burst">ОТОРВИСЬ!</div>
+        <div class="bubble">Витя идёт за пивом — не дай себя догнать!</div>
+      </div>
+      <div class="caption">Экшен-панель: погоня, рывки и уведомление на паузе.</div>
+    </div>
+  </section>
+</div>
+
+<p class="hint">Фото в макетах — черновые: в игре будут вырезанные лица и панели с репликами.</p>
+</body>
+</html>

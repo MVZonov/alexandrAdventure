@@ -1,0 +1,9 @@
+[
+  { "type": "assert", "selector": "#screen-start", "property": "aria-hidden", "equals": "false" },
+  { "type": "click", "selector": "#btn-start" },
+  { "type": "assert", "selector": "#screen-start", "property": "aria-hidden", "equals": "true" },
+  { "type": "assert", "selector": "#hud-score", "property": "text", "equals": "0" },
+  { "type": "assert", "selector": "#hud-lives", "property": "text", "equals": "♥♥♥" },
+  { "type": "click", "selector": "#btn-mute" },
+  { "type": "assert", "selector": "#btn-mute", "property": "aria-pressed", "equals": "true" }
+]
