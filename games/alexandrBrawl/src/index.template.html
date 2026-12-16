@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Драка у Бирмага</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<div id="rotate"><div class="ico">↻</div><div>Поверните телефон горизонтально</div></div>
+<div id="app">
+  <canvas id="game"></canvas>
+  <button id="btnMuteFloat" class="mute-float" type="button" title="Звук">♪</button>
+
+  <div id="hud" class="hidden">
+    <div class="mk-top">
+      <div class="mk-side left">
+        <div class="mk-face"><img id="pFace" alt=""></div>
+        <div class="mk-bars">
+          <div class="mk-name-row"><span id="pName">Санёк</span><span id="pWins" class="pips">○○</span></div>
+          <div class="mk-hp"><i id="pHp"></i></div>
+          <div class="mk-meter"><i id="pMeter"></i><b id="pMeterTxt">СУПЕР 0%</b></div>
+        </div>
+      </div>
+      <div class="mk-center">
+        <div id="timer">60</div>
+        <div class="mk-sub"><span id="matchLabel">Бой 1/3</span><button id="btnPause" class="mini-btn" type="button" title="Пауза">II</button></div>
+      </div>
+      <div class="mk-side right">
+        <div class="mk-bars">
+          <div class="mk-name-row"><span id="eWins" class="pips">○○</span><span id="eName">Турникмэн Вован</span></div>
+          <div class="mk-hp"><i id="eHp"></i></div>
+          <div class="mk-meter"><i id="eMeter"></i><b id="eMeterTxt">СУПЕР 0%</b></div>
+        </div>
+        <div class="mk-face"><img id="eFace" alt=""></div>
+      </div>
+    </div>
+    <div id="combo" class="combo"></div>
+    <div id="toast" class="toast"></div>
+    <div id="joy"><div id="joyKnob"></div></div>
+    <div id="actions">
+      <button id="btnBlock" class="act block" type="button"><span>БЛОК</span><em>S</em></button>
+      <button id="btnSuper" class="act super" type="button" disabled><span>СУПЕР</span><b id="superPct">0%</b><em>L</em></button>
+      <button id="btnHeavy" class="act kick" type="button"><span>НОГА</span><em>K</em></button>
+      <button id="btnLight" class="act punch" type="button"><span>РУКА</span><em>J</em></button>
+      <button id="btnJump" class="act jump" type="button"><span>ПРЫЖОК</span><em>W</em></button>
+    </div>
+    <button id="btnFinish" class="finish-btn hidden" type="button">ДОБИТЬ!</button>
+    <button id="btnFight" class="fight-btn hidden" type="button">В БОЙ!</button>
+  </div>
+
+  <div id="pauseMenu" class="overlay hidden">
+    <div class="card pause-card">
+      <div class="badge">ПАУЗА</div>
+      <h2>Пауза</h2>
+      <div class="start-actions">
+        <button id="btnResume" class="btn-primary" type="button">Продолжить</button>
+        <button id="btnMenu" class="btn-ghost" type="button">Выйти в главное меню</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="screenStart" class="overlay">
+    <div class="card start-card">
+      <div class="badge">ФАЙТИНГ · 1 НА 1</div>
+      <h1>ДРАКА У <span>БИРМАГА</span></h1>
+      <div class="subtitle">Пятница Александра: турнир за бар</div>
+      <p class="story">Санёк и Руслан идут в Бирмаг, но на пути — 3 противника. Выбери бойца и разберись с ними по очереди.</p>
+      <div id="heroCards" class="class-cards"></div>
+      <div class="ladder" id="ladderPreview"></div>
+      <div class="hint">Тапни в любом месте экрана — появится джойстик. Справа: супер, нога, рука, прыжок.</div>
+      <div class="start-actions"><button id="btnPlay" class="btn-primary" type="button">В БОЙ!</button></div>
+    </div>
+  </div>
+
+  <div id="screenEnd" class="overlay hidden">
+    <div class="card">
+      <div class="badge" id="endBadge">ПОБЕДА</div>
+      <h2 id="endTitle">Турнир за Бирмаг взят!</h2>
+      <p class="story" id="endText"></p>
+      <div class="end-stats" id="endStats"></div>
+      <div class="start-actions">
+        <button id="btnEndMain" class="btn-primary" type="button">Играть снова</button>
+        <button id="btnEndMenu" class="btn-ghost" type="button">В меню</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>

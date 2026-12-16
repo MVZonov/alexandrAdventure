@@ -1,7 +1,16 @@
-android/build/
-android/keystore/
+# Android build artifacts (all modules)
+**/android/build/
+**/android/keystore/
 *.keystore
 *.jks
 android/local.properties
+**/android/local.properties
 .gradle/
 *.tmp
+
+# Python
+__pycache__/
+*.pyc
+
+# Local voice/audio transcripts
+*.transcript.txt

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Сердце Чухони</title>
+<style>/*__CSS__*/</style>
+</head>
+<body data-screen="screenStart">
+<div id="rotate"><div class="ico">↻</div><div>Поверните телефон горизонтально</div></div>
+<div id="app">
+  <header id="hud" class="hidden">
+    <div class="hud-left">
+      <button id="btnMenu" class="icon-btn" type="button" title="В меню">←</button>
+      <div id="hudChapter" class="hud-chapter">Глава 1 / 5</div>
+    </div>
+    <div class="heart-meter" id="heartMeter" aria-label="Сердце Чухони"></div>
+    <div class="hud-right">
+      <button id="btnMute" class="icon-btn" type="button" title="Звук">♪</button>
+    </div>
+  </header>
+
+  <main id="stage">
+    <section id="screenStart" class="screen">
+      <div class="start-bg"></div>
+      <div class="start-shade"></div>
+      <div class="start-card">
+        <div class="start-badge">НИЖНИЙ НОВГОРОД • ПЯТНИЦА</div>
+        <h1 class="game-title">СЕРДЦЕ <span>ЧУХОНИ</span></h1>
+        <p class="start-desc">Санёк выковал стальное сердце, а Вован увозит Чухонь к Бирмагу. Пройди 5 глав: комиксы, сварка, погоня, рэп-батл и свидание — и завоюй её сердце!</p>
+        <div class="start-cast" id="startCast"></div>
+        <div class="start-actions">
+          <button id="btnPlay" class="btn-primary" type="button">В ПУТЬ!</button>
+          <button id="btnRestart" class="btn-ghost hidden" type="button">Начать заново</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenComic" class="screen hidden">
+      <div class="comic-bg" id="comicBg"></div>
+      <div class="comic-shade"></div>
+      <div class="comic-badge" id="comicBadge"></div>
+      <div class="comic-cast left" id="comicLeft"></div>
+      <div class="comic-cast right" id="comicRight"></div>
+      <div class="comic-fx" id="comicFx"></div>
+      <div class="comic-bubble left hidden" id="bubbleLeft"></div>
+      <div class="comic-bubble right hidden" id="bubbleRight"></div>
+      <div class="comic-narr hidden" id="comicNarr"></div>
+      <button id="btnNext" class="comic-next" type="button">Далее ▶</button>
+    </section>
+
+    <section id="screenGame" class="screen hidden">
+      <div class="mg-head">
+        <div class="mg-title" id="mgTitle"></div>
+        <div class="mg-hint" id="mgHint"></div>
+      </div>
+      <div id="mgHost" class="mg-host"></div>
+      <div id="mgOverlay" class="mg-overlay hidden">
+        <div class="mg-card">
+          <div class="mg-res-heart hidden" id="mgResHeart">❤</div>
+          <div class="mg-res" id="mgResTitle"></div>
+          <div class="mg-res-sub" id="mgResSub"></div>
+          <div class="mg-actions">
+            <button id="btnMgNext" class="btn-primary hidden" type="button">Дальше ▶</button>
+            <button id="btnMgRetry" class="btn-primary hidden" type="button">Попробовать ещё раз</button>
+            <button id="btnMgMenu" class="btn-ghost" type="button">В меню</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenFinal" class="screen hidden"></section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
