@@ -15,8 +15,7 @@
 | `alexandr-friday.apk` | APK 1.36 (versionCode 43, `com.alexandr.friday`) |
 | `final/alexandr-friday-1.35.apk` | архивный APK 1.35 (versionCode 42) |
 | `android/` | WebView-обёртка, манифест, `build-apk.ps1`, `assets/index.html` |
-| `mockups/`, `promo-*.jpg`, `tr-*.jpg`, `vitya-*.png` и др. | материалы для портретов, промо и трейлеров |
-| `tg-post.txt`, `tg-post-trailer.txt` | тексты постов |
+| `mockups/`, `vitya-*.png` и др. | материалы для портретов и дизайна (промо- и трейлерные файлы удалены после публикации) |
 
 ## Сборка APK
 
