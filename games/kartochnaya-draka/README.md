@@ -17,6 +17,7 @@
 | `android/assets/index.html` | копия `index.html`, встроенная в APK (совпадает побайтово с корневой) |
 | `make_icon.py` | генератор иконки `assets/icons/icon-polvtorogo-512.png` и `android/res/mipmap-*/ic_launcher.png` |
 | `assets/img/` | портреты `sanya.png`, `ruslan.png`, `vitya.png`, `queen.png`, `vovan.png`, `chukhonya.png`, `beermug.png` и фоны `bg-{workshop,street,glamour,rap,market,bar,birmag}.jpg` |
+| `assets/screenshots/` | 14 скриншотов игры (1280×720 десктоп и 844×390 мобильный): старт, пролог, бои, награды, финал, поражение + `contact-sheet.jpg` (обзорный лист 1920×1440) |
 | `android/` | WebView-обёртка, манифест, `build-apk.ps1`, `version-code.txt` |
 
 ## Правила игры
