@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Полвторого — карточная битва экстрасенсов</title>
+<style>/*__CSS__*/</style>
+</head>
+<body data-screen="screenStart">
+<div id="rotate"><div class="ico">↻</div><div>Поверните телефон горизонтально</div></div>
+<div id="app">
+  <main id="stage">
+    <section id="screenStart" class="screen">
+      <div class="start-bg"></div>
+      <div class="start-shade"></div>
+      <div class="start-card">
+        <div class="start-badge"><span class="rec-dot"></span> ЭФИР · ПРЯМОЙ · ПОЛВТОРОГО</div>
+        <h1 class="game-title">ПОЛВ<em>ТОРОГО</em></h1>
+        <p class="start-sub">Карточная битва экстрасенсов у Бирмага</p>
+        <p class="start-desc">Санёк заснул под «Битву экстрасенсов» после пятницы в BeerMug. Он просыпается ровно в <b>полвторого</b>: в голове долбит похмельный бит, Чухони нет, а телевизор показывает шоу, в котором ищут именно её. Пройди 7 выпусков, победи экстрасенсов и Похмельный бит — и найди Чухонь!</p>
+        <div class="start-cast" id="startCast"></div>
+        <div class="start-actions">
+          <button id="btnPlay" class="btn-primary" type="button">В ЭФИР ▶</button>
+          <button id="btnHelp" class="btn-ghost" type="button">Как играть</button>
+        </div>
+        <div class="start-meta" id="startMeta"></div>
+      </div>
+    </section>
+
+    <section id="screenStory" class="screen hidden">
+      <div class="story-bg" id="storyBg"></div>
+      <div class="story-shade"></div>
+      <div class="story-clock" id="storyClock">ПОЛВТОРОГО</div>
+      <div class="story-art" id="storyArt"></div>
+      <div class="story-kicker" id="storyKicker"></div>
+      <div class="story-box">
+        <div class="story-text" id="storyText"></div>
+        <div class="story-row">
+          <button id="btnStoryNext" class="btn-primary" type="button">Далее ▶</button>
+          <button id="btnStorySkip" class="btn-ghost" type="button">Пропустить</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenBattle" class="screen hidden">
+      <div class="battle-bg" id="battleBg"></div>
+      <div class="battle-shade"></div>
+      <header class="b-top">
+        <div class="b-top-left">
+          <button id="btnMenu" class="icon-btn" type="button" title="В меню">←</button>
+          <div class="b-ep" id="battleEp">ВЫПУСК 1 / 7</div>
+          <div class="b-act" id="battleAct"></div>
+        </div>
+        <div class="b-clock" id="battleClock"><span>01</span>:<span>30</span> <b>ПОЛВТОРОГО</b></div>
+        <div class="b-top-right">
+          <div class="b-relics" id="battleRelics"></div>
+          <button id="btnMute" class="icon-btn" type="button" title="Звук">♪</button>
+        </div>
+      </header>
+
+      <div class="b-arena">
+        <div class="b-player">
+          <div class="b-portrait"><div class="b-emblem" style="--c:#ffb23f">ϟ</div></div>
+          <div class="b-name">Санёк <span>сварщик · ход <b id="turnNo">1</b></span></div>
+          <div class="bar aura"><i id="auraFill"></i><span id="auraText"></span></div>
+          <div class="b-stats"><span id="playerBlock">Щит: 0</span><span id="playerWeak"></span></div>
+          <div class="b-hangover">
+            <div class="bh-label">ПОХМЕЛЬНЫЙ БИТ <b id="hangoverVal">2/10</b></div>
+            <div class="bh-bar"><i id="hangoverFill"></i></div>
+          </div>
+        </div>
+
+        <div class="b-center">
+          <div class="intent" id="enemyIntent"></div>
+          <div class="b-vs">ПРОТИВ</div>
+          <div class="b-log" id="battleLog"></div>
+        </div>
+
+        <div class="b-enemy">
+          <div class="b-portrait enemy" id="enemyPortrait"><div class="b-emblem" id="enemyEmblem"></div></div>
+          <div class="b-name" id="enemyName"></div>
+          <div class="bar hp"><i id="enemyFill"></i><span id="enemyText"></span></div>
+          <div class="b-stats"><span id="enemyBlock">Щит: 0</span><span id="enemyWeak"></span></div>
+        </div>
+      </div>
+
+      <div class="b-bottom">
+        <div class="energy" id="energyOrb"><b id="energyVal">3/3</b><span>БИТ</span></div>
+        <div class="hand" id="hand"></div>
+        <button id="btnEndTurn" class="btn-end" type="button">ЗАКОНЧИТЬ ХОД ▶</button>
+      </div>
+      <div class="draw-info"><span id="drawPileInfo">Колода: 0</span> · <span id="discardPileInfo">Сброс: 0</span></div>
+      <div class="b-fx" id="battleFx"></div>
+    </section>
+
+    <section id="screenReward" class="screen hidden">
+      <div class="rw-bg"></div>
+      <div class="rw-shade"></div>
+      <div class="rw-box">
+        <div class="rw-kicker" id="rwKicker">ВЫПУСК ПРОЙДЕН</div>
+        <h2 class="rw-title" id="rwTitle">Награда: выбери карту</h2>
+        <div class="rw-cards" id="rwCards"></div>
+        <div class="rw-relics-wrap hidden" id="rwRelicsWrap">
+          <div class="rw-sub">Амулет (можно взять один):</div>
+          <div class="rw-relics" id="rwRelics"></div>
+        </div>
+        <div class="rw-actions">
+          <button id="btnRewardNext" class="btn-primary hidden" type="button">Дальше ▶</button>
+          <button id="btnRewardSkip" class="btn-ghost" type="button">Пропустить карту</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenOver" class="screen hidden">
+      <div class="over-bg"></div>
+      <div class="over-shade"></div>
+      <div class="over-box" id="overBox"></div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+  <div id="helpModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="btnHelpClose" class="icon-btn modal-x" type="button">✕</button>
+      <h2 class="modal-title">КАК ИГРАТЬ</h2>
+      <div class="modal-body" id="helpBody"></div>
+    </div>
+  </div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
