@@ -1,13 +1,11 @@
 'use strict';
 
 const Game = (function () {
-  const HD = CFG.HD;
-  const GROUND_H = CFG.GROUND_H;
-  const GROUND_Y = HD - GROUND_H;
-
   let canvas = null, ctx = null;
   let imgSanya = null, sanyaReady = false;
-  let W = 1280, H = 720, u = 1, WD = 960, dpr = 1;
+  let W = 390, H = 844, u = 1, dpr = 1;
+  let WD = CFG.W, HD = 720, K = 1, GROUND_Y = 644, GROUND_H = 76;
+  let attractY = 0;
 
   let seed = 1234567;
   function rand() {
@@ -22,7 +20,7 @@ const Game = (function () {
   const S = {
     state: 'attract', // attract | playing | paused | dying | dead
     time: 0,
-    plane: { x: 0, y: 220, vy: 0, ang: 0, prop: 0, spin: 0 },
+    plane: { x: 90, y: 300, vy: 0, ang: 0, prop: 0, spin: 0 },
     holding: false,
     cols: [],
     items: [],
@@ -36,6 +34,7 @@ const Game = (function () {
     speed: CFG.BASE_SPEED,
     colTimer: CFG.FIRST_COL_DELAY,
     prevGapY: 240,
+    prevZone: -1,
     scroll: 0,
     shake: 0,
     flash: 0,
@@ -50,11 +49,11 @@ const Game = (function () {
   function initClouds() {
     S.cloudsFar = [];
     S.cloudsNear = [];
-    for (let i = 0; i < 7; i++) {
-      S.cloudsFar.push({ x: (i * 337 + 140) % 2300, y: 44 + ((i * 53) % 132), s: 0.62 + (i % 3) * 0.16 });
+    for (let i = 0; i < 5; i++) {
+      S.cloudsFar.push({ x: 30 + i * 137, fy: 0.07 + ((i * 0.061) % 0.24), s: 0.62 + (i % 3) * 0.14 });
     }
-    for (let i = 0; i < 6; i++) {
-      S.cloudsNear.push({ x: (i * 411 + 260) % 2500, y: 86 + ((i * 67) % 140), s: 0.9 + (i % 3) * 0.18 });
+    for (let i = 0; i < 4; i++) {
+      S.cloudsNear.push({ x: 60 + i * 173, fy: 0.13 + ((i * 0.071) % 0.22), s: 0.9 + (i % 3) * 0.16 });
     }
   }
 
@@ -71,13 +70,41 @@ const Game = (function () {
 
   function resize() {
     if (!canvas) return;
+    const app = canvas.parentElement;
     dpr = Math.min(2, window.devicePixelRatio || 1);
-    W = Math.max(320, window.innerWidth);
-    H = Math.max(240, window.innerHeight);
-    u = H / HD;
-    WD = W / u;
+    W = Math.max(200, app.clientWidth || window.innerWidth);
+    H = Math.max(300, app.clientHeight || window.innerHeight);
+    u = W / CFG.W;
+    WD = CFG.W;
+    HD = H / u;
+    K = HD / CFG.BASE_H;
+    GROUND_H = HD * CFG.GROUND_FRAC;
+    GROUND_Y = HD - GROUND_H;
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
+    app.style.setProperty('--sw', W + 'px');
+    app.style.setProperty('--sh', H + 'px');
+    if (S.plane) {
+      S.plane.y = clamp(S.plane.y, 22 * K, GROUND_Y - CFG.PLANE_R);
+    }
+    measureAttract();
+  }
+
+  // На стартовом экране самолёт парит ниже панели с заголовком.
+  function measureAttract() {
+    const app = canvas.parentElement;
+    const panel = document.querySelector('.start-panel');
+    const amp = 0.012 * HD;
+    if (panel) {
+      const pr = panel.getBoundingClientRect();
+      if (pr.height > 0) {
+        const ar = app.getBoundingClientRect();
+        const bottomUnits = (pr.bottom - ar.top) / u;
+        attractY = Math.min(GROUND_Y - 40 - amp, Math.max(HD * 0.6, bottomUnits + 68 + amp));
+        return;
+      }
+    }
+    if (!attractY) attractY = HD * 0.72;
   }
 
   function resetAttract() {
@@ -93,14 +120,16 @@ const Game = (function () {
     S.speed = CFG.ATTRACT_SPEED;
     S.colTimer = CFG.FIRST_COL_DELAY;
     S.prevGapY = 240;
+    S.prevZone = -1;
     S.shake = 0;
     S.flash = 0;
     S.deathReason = null;
     S.plane.vy = 0;
     S.plane.ang = 0;
     S.plane.spin = 0;
-    S.plane.x = WD * CFG.ATTRACT_X;
-    S.plane.y = 215;
+    S.plane.x = WD * 0.5;
+    measureAttract();
+    S.plane.y = attractY;
   }
 
   function startRun() {
@@ -116,13 +145,14 @@ const Game = (function () {
     S.pickups = { beer: 0, nuts: 0, chips: 0 };
     S.speed = CFG.BASE_SPEED;
     S.colTimer = CFG.FIRST_COL_DELAY;
-    S.prevGapY = 240;
+    S.prevGapY = HD * 0.45;
+    S.prevZone = -1;
     S.shake = 0;
     S.flash = 0;
     S.deathReason = null;
     S.runTime = 0;
     S.plane.x = WD * CFG.PLANE_X;
-    S.plane.y = 235;
+    S.plane.y = HD * 0.42;
     S.plane.vy = 0;
     S.plane.ang = 0;
     S.plane.spin = 0;
@@ -131,7 +161,7 @@ const Game = (function () {
   function press() {
     if (S.state !== 'playing' || S.holding) return;
     S.holding = true;
-    if (S.plane.vy > CFG.FLAP_KICK) S.plane.vy = CFG.FLAP_KICK;
+    if (S.plane.vy > CFG.FLAP_KICK * K) S.plane.vy = CFG.FLAP_KICK * K;
     Snd.sfx('flap');
     const p = S.plane;
     for (let i = 0; i < 3; i++) {
@@ -169,22 +199,31 @@ const Game = (function () {
     return 'chips';
   }
 
+  // Колонны: просвет каждый раз новый по высоте (верх / середина / низ)
+  // и с переменным размером; интервал до следующей колонны тоже случайный.
   function spawnColumn() {
-    const gap = Math.max(CFG.GAP_MIN, CFG.GAP_START - S.passed * 0.9);
-    const minY = CFG.GAP_TOP_MARGIN + gap / 2;
-    const maxY = GROUND_Y - CFG.GAP_BOTTOM_MARGIN - gap / 2;
-    let gy = minY + rand() * (maxY - minY);
-    if (Math.abs(gy - S.prevGapY) > 165) gy = S.prevGapY + Math.sign(gy - S.prevGapY) * 165;
-    gy = clamp(gy, minY, maxY);
+    const shrink = Math.min(CFG.GAP_START_FRAC - CFG.GAP_MIN_FRAC, S.passed * CFG.GAP_SHRINK);
+    const baseGap = HD * Math.max(CFG.GAP_MIN_FRAC, CFG.GAP_START_FRAC - shrink);
+    const gap = baseGap * (CFG.GAP_JITTER_MIN + rand() * (CFG.GAP_JITTER_MAX - CFG.GAP_JITTER_MIN));
+    const minY = HD * CFG.MARGIN_TOP_FRAC + gap / 2;
+    const maxY = GROUND_Y - HD * CFG.MARGIN_BOTTOM_FRAC - gap / 2;
+    const range = Math.max(8, maxY - minY);
+    let zone = Math.floor(rand() * 3);
+    if (zone === S.prevZone) zone = (zone + 1 + Math.floor(rand() * 2)) % 3;
+    S.prevZone = zone;
+    const zMin = minY + range * (zone / 3);
+    const zMax = minY + range * ((zone + 1) / 3);
+    const gy = zMin + rand() * (zMax - zMin);
     S.prevGapY = gy;
-    const col = { x: WD + 30, w: CFG.COL_W, gapY: gy, gap: gap, passed: false, seam: rand() * 44 };
+    const col = { x: WD + 24, w: CFG.COL_W, gapY: gy, gap: gap, passed: false, seam: rand() * 44, zone: zone };
     S.cols.push(col);
     const cx = col.x + col.w / 2;
     if (rand() < 0.84) S.items.push(makeItem(cx, gy, pickItemType()));
     if (rand() < 0.32) {
-      const dy = (rand() < 0.5 ? -1 : 1) * Math.min(gap / 2 - 34, 44);
-      S.items.push(makeItem(cx + 46, gy + dy, pickItemType()));
+      const dy = (rand() < 0.5 ? -1 : 1) * Math.min(gap / 2 - 34 * K, 42 * K);
+      S.items.push(makeItem(cx + 42 * K, gy + dy, pickItemType()));
     }
+    S.colTimer = CFG.SPACING_MIN + rand() * (CFG.SPACING_MAX - CFG.SPACING_MIN);
   }
 
   function addFloater(x, y, text, color) {
@@ -220,7 +259,7 @@ const Game = (function () {
       p.spin = 0;
       p.ang = Math.max(p.ang, 0.32);
     } else {
-      p.vy = -200;
+      p.vy = -200 * K;
       p.spin = 6.5;
       for (let i = 0; i < 24; i++) {
         const a = rand() * 6.283;
@@ -267,8 +306,8 @@ const Game = (function () {
   }
 
   function updateAttract(dt) {
-    S.plane.x = WD * CFG.ATTRACT_X;
-    S.plane.y = 212 + Math.sin(S.time * 1.7) * 16;
+    S.plane.x = WD * 0.5;
+    S.plane.y = attractY + Math.sin(S.time * 1.7) * HD * 0.012;
     S.plane.ang = Math.sin(S.time * 1.7 + 1.2) * 0.06;
     S.plane.vy = 0;
     S.plane.prop += dt * 26;
@@ -278,23 +317,21 @@ const Game = (function () {
     S.runTime += dt;
     const p = S.plane;
     if (S.holding) {
-      p.vy += CFG.LIFT_HOLD * dt;
-      if (p.vy < CFG.VY_MIN) p.vy = CFG.VY_MIN;
+      p.vy += CFG.LIFT_HOLD * K * dt;
+      if (p.vy < CFG.VY_MIN * K) p.vy = CFG.VY_MIN * K;
     }
-    p.vy += CFG.GRAV * dt;
-    if (p.vy > CFG.VY_MAX) p.vy = CFG.VY_MAX;
+    p.vy += CFG.GRAV * K * dt;
+    if (p.vy > CFG.VY_MAX * K) p.vy = CFG.VY_MAX * K;
     p.y += p.vy * dt;
-    p.ang = clamp(p.vy / 720, -0.42, 0.58);
+    p.ang = clamp(p.vy / (CFG.VY_MAX * K) * 0.58, -0.42, 0.58);
     p.prop += dt * (24 + (S.speed - CFG.BASE_SPEED) * 0.08);
-    if (p.y < 22) { p.y = 22; if (p.vy < 0) p.vy = 0; }
+    const ceilY = 22 * K;
+    if (p.y < ceilY) { p.y = ceilY; if (p.vy < 0) p.vy = 0; }
 
-    S.speed = Math.min(CFG.MAX_SPEED, CFG.BASE_SPEED + S.passed * 2.6);
+    S.speed = Math.min(CFG.MAX_SPEED, CFG.BASE_SPEED + S.passed * CFG.SPEED_STEP);
     const dx = S.speed * dt;
     S.colTimer -= dt;
-    if (S.colTimer <= 0) {
-      spawnColumn();
-      S.colTimer = Math.max(CFG.SPACING_MIN, CFG.SPACING_START - S.passed * 0.006);
-    }
+    if (S.colTimer <= 0) spawnColumn();
 
     for (let i = S.cols.length - 1; i >= 0; i--) {
       const col = S.cols[i];
@@ -306,11 +343,11 @@ const Game = (function () {
         Snd.sfx('pass');
         if (S.passed % CFG.MILESTONE === 0) {
           Snd.sfx('milestone');
-          addFloater(p.x, p.y - 44, S.passed + ' колонн!', '#9be066');
+          addFloater(p.x, p.y - 44 * K, S.passed + ' колонн!', '#9be066');
         }
         if (onHud) onHud();
       }
-      if (col.x + col.w < -60) S.cols.splice(i, 1);
+      if (col.x + col.w < -40) S.cols.splice(i, 1);
     }
 
     for (let i = S.items.length - 1; i >= 0; i--) {
@@ -345,7 +382,7 @@ const Game = (function () {
 
   function updateDying(dt) {
     const p = S.plane;
-    p.vy += CFG.GRAV * 1.15 * dt;
+    p.vy += CFG.GRAV * K * 1.15 * dt;
     p.y += p.vy * dt;
     p.ang = Math.min(1.3, p.ang + p.spin * dt);
     p.prop += dt * 6;
@@ -392,16 +429,17 @@ const Game = (function () {
     g.addColorStop(1, '#ffe9b8');
     c.fillStyle = g;
     c.fillRect(-60, -60, WD + 120, HD + 120);
-    const sx = WD * 0.87, sy = 84;
-    const sg = c.createRadialGradient(sx, sy, 8, sx, sy, 150);
+    const sx = WD * 0.8, sy = HD * 0.105;
+    const R = 150 * K;
+    const sg = c.createRadialGradient(sx, sy, 8, sx, sy, R);
     sg.addColorStop(0, 'rgba(255,244,190,.95)');
     sg.addColorStop(0.25, 'rgba(255,232,150,.5)');
     sg.addColorStop(1, 'rgba(255,232,150,0)');
     c.fillStyle = sg;
-    c.fillRect(sx - 160, sy - 160, 320, 320);
+    c.fillRect(sx - R, sy - R, R * 2, R * 2);
     c.fillStyle = '#fff3c4';
     c.beginPath();
-    c.arc(sx, sy, 42, 0, 6.283);
+    c.arc(sx, sy, 40 * K, 0, 6.283);
     c.fill();
   }
 
@@ -410,11 +448,11 @@ const Game = (function () {
     c.globalAlpha = alpha;
     c.fillStyle = '#ffffff';
     c.beginPath();
-    c.arc(x, y, 24 * s, 0, 6.283);
-    c.arc(x + 25 * s, y - 10 * s, 21 * s, 0, 6.283);
-    c.arc(x + 50 * s, y - 2 * s, 23 * s, 0, 6.283);
-    c.arc(x + 75 * s, y + 2 * s, 17 * s, 0, 6.283);
-    c.rect(x - 13 * s, y, 100 * s, 22 * s);
+    c.arc(x, y, 20 * s, 0, 6.283);
+    c.arc(x + 21 * s, y - 9 * s, 18 * s, 0, 6.283);
+    c.arc(x + 43 * s, y - 2 * s, 19 * s, 0, 6.283);
+    c.arc(x + 64 * s, y + 2 * s, 14 * s, 0, 6.283);
+    c.rect(x - 11 * s, y, 86 * s, 19 * s);
     c.fill();
     c.restore();
   }
@@ -423,41 +461,48 @@ const Game = (function () {
     const spanF = WD + 320;
     for (let i = 0; i < S.cloudsFar.length; i++) {
       const cl = S.cloudsFar[i];
-      const x = ((cl.x - S.scroll * 0.10) % spanF + spanF) % spanF - 160;
-      drawCloud(c, x, cl.y, cl.s, 0.55);
+      const x = ((cl.x - S.scroll * 0.10) % spanF + spanF) % spanF - 150;
+      drawCloud(c, x, cl.fy * HD, cl.s, 0.55);
     }
     const spanN = WD + 340;
     for (let i = 0; i < S.cloudsNear.length; i++) {
       const cl = S.cloudsNear[i];
-      const x = ((cl.x - S.scroll * 0.2) % spanN + spanN) % spanN - 160;
-      drawCloud(c, x, cl.y, cl.s, 0.85);
+      const x = ((cl.x - S.scroll * 0.2) % spanN + spanN) % spanN - 150;
+      drawCloud(c, x, cl.fy * HD, cl.s, 0.85);
     }
   }
 
   function drawCity(c) {
     const base = GROUND_Y + 4;
+    c.save();
+    c.translate(0, base);
+    c.scale(K, K);
+    c.translate(0, -base);
     // далёкие холмы
-    const off0 = -((S.scroll * 0.16) % 1400);
+    const TILE_HILLS = 1100;
+    const off0 = -((S.scroll * 0.16) % TILE_HILLS);
     c.fillStyle = 'rgba(126,178,214,.55)';
-    for (let k = -1; k < WD / 1400 + 2; k++) {
-      const x0 = off0 + k * 1400;
+    const nH = Math.ceil(WD / (K * TILE_HILLS)) + 2;
+    for (let k = -1; k < nH; k++) {
+      const x0 = off0 + k * TILE_HILLS;
       c.beginPath();
       c.moveTo(x0, base);
-      c.quadraticCurveTo(x0 + 240, base - 96, x0 + 520, base - 34);
-      c.quadraticCurveTo(x0 + 780, base - 88, x0 + 1050, base - 30);
-      c.quadraticCurveTo(x0 + 1250, base - 60, x0 + 1400, base);
+      c.quadraticCurveTo(x0 + 190, base - 92, x0 + 410, base - 34);
+      c.quadraticCurveTo(x0 + 620, base - 86, x0 + 840, base - 30);
+      c.quadraticCurveTo(x0 + 980, base - 58, x0 + 1100, base);
       c.closePath();
       c.fill();
     }
     // силуэт кремля
-    const TILE = 860;
+    const TILE = 760;
     const off = -((S.scroll * 0.3) % TILE);
     c.fillStyle = '#6fa4c8';
-    for (let k = -1; k < WD / TILE + 2; k++) {
+    const nT = Math.ceil(WD / (K * TILE)) + 2;
+    for (let k = -1; k < nT; k++) {
       const x0 = off + k * TILE;
       c.fillRect(x0, base - 34, TILE, 36);
       for (let tx = 6; tx < TILE; tx += 42) c.fillRect(x0 + tx, base - 44, 22, 12);
-      const towers = [130, 420, 700];
+      const towers = [130, 420, 650];
       for (let t = 0; t < towers.length; t++) {
         const tx = x0 + towers[t];
         const th = t === 1 ? 84 : 66;
@@ -471,15 +516,16 @@ const Game = (function () {
         c.fillRect(tx - 1.5, base - 34 - th - 64, 3, 20);
       }
       c.beginPath(); c.arc(x0 + 280, base - 40, 24, 0, 6.283); c.arc(x0 + 310, base - 36, 18, 0, 6.283); c.fill();
-      c.beginPath(); c.arc(x0 + 570, base - 38, 20, 0, 6.283); c.arc(x0 + 596, base - 34, 15, 0, 6.283); c.fill();
-      c.fillRect(x0 + 800, base - 34, 46, 22);
+      c.beginPath(); c.arc(x0 + 540, base - 38, 20, 0, 6.283); c.arc(x0 + 566, base - 34, 15, 0, 6.283); c.fill();
+      c.fillRect(x0 + 690, base - 34, 46, 22);
       c.beginPath();
-      c.moveTo(x0 + 794, base - 34);
-      c.lineTo(x0 + 823, base - 54);
-      c.lineTo(x0 + 852, base - 34);
+      c.moveTo(x0 + 684, base - 34);
+      c.lineTo(x0 + 713, base - 54);
+      c.lineTo(x0 + 742, base - 34);
       c.closePath();
       c.fill();
     }
+    c.restore();
   }
 
   function drawPipe(c, x, y, w, h, seam, isTop) {
@@ -538,7 +584,7 @@ const Game = (function () {
       const col = S.cols[i];
       const gapTop = col.gapY - col.gap / 2;
       const gapBot = col.gapY + col.gap / 2;
-      drawPipe(c, col.x, -20, col.w, gapTop - 20 + 20, col.seam, true);
+      drawPipe(c, col.x, -20, col.w, gapTop, col.seam, true);
       drawPipe(c, col.x, gapBot + 20, col.w, GROUND_Y - (gapBot + 20) + 6, col.seam + 13, false);
       drawCap(c, col.x - 7, gapTop - 20, col.w + 14, 20);
       drawCap(c, col.x - 7, gapBot, col.w + 14, 20);
@@ -692,7 +738,7 @@ const Game = (function () {
   function drawCorn(c, x, idx) {
     const h = hash(idx);
     const h2 = hash(idx + 111);
-    const tall = 30 + h * 16;
+    const tall = (30 + h * 16) * K;
     const base = GROUND_Y + 4;
     const top = base - tall;
     c.strokeStyle = h2 > 0.5 ? '#2f7d2b' : '#3a8a32';
@@ -701,16 +747,14 @@ const Game = (function () {
     c.moveTo(x, base);
     c.quadraticCurveTo(x + (h - 0.5) * 8, base - tall * 0.5, x + (h - 0.5) * 4, top);
     c.stroke();
-    // листья
     c.strokeStyle = '#4ca23f';
     c.lineWidth = 3.4;
     c.beginPath();
     c.moveTo(x, base - tall * 0.35);
-    c.quadraticCurveTo(x - 14, base - tall * 0.55, x - 18, base - tall * 0.48);
+    c.quadraticCurveTo(x - 14 * K, base - tall * 0.55, x - 18 * K, base - tall * 0.48);
     c.moveTo(x, base - tall * 0.55);
-    c.quadraticCurveTo(x + 14, base - tall * 0.78, x + 18, base - tall * 0.7);
+    c.quadraticCurveTo(x + 14 * K, base - tall * 0.78, x + 18 * K, base - tall * 0.7);
     c.stroke();
-    // початок
     const cx = x + (h2 - 0.5) * 10;
     const cy = base - tall * 0.62;
     c.save();
@@ -720,7 +764,7 @@ const Game = (function () {
     c.strokeStyle = '#a86f12';
     c.lineWidth = 1.6;
     c.beginPath();
-    c.ellipse(0, 0, 4.6, 9.5, 0, 0, 6.283);
+    c.ellipse(0, 0, 4.6 * K, 9.5 * K, 0, 0, 6.283);
     c.fill();
     c.stroke();
     c.fillStyle = 'rgba(170,110,20,.5)';
@@ -743,8 +787,7 @@ const Game = (function () {
     c.fillRect(-60, GROUND_Y, WD + 120, 5);
     c.fillStyle = 'rgba(20,60,15,.35)';
     c.fillRect(-60, GROUND_Y + 5, WD + 120, 3);
-    // кукурузные ряды
-    const step = 46;
+    const step = 46 * K;
     const baseIdx = Math.floor(S.scroll / step) - 1;
     const count = Math.ceil(WD / step) + 3;
     for (let n = 0; n < count; n++) {
@@ -756,11 +799,9 @@ const Game = (function () {
 
   function drawPlane(c) {
     const p = S.plane;
-    const sc = (S.state === 'attract') ? 1.22 : 1.0;
     c.save();
     c.translate(p.x, p.y);
     c.rotate(p.ang);
-    c.scale(sc, sc);
 
     // шасси
     c.strokeStyle = '#5a3a12';
@@ -815,6 +856,8 @@ const Game = (function () {
     c.quadraticCurveTo(-46, 13, -48, 2);
     c.closePath();
     c.fill();
+    c.strokeStyle = '#6b3a0a';
+    c.lineWidth = 3;
     c.stroke();
 
     // красная полоса
@@ -832,31 +875,7 @@ const Game = (function () {
     c.fill();
     c.stroke();
 
-    // кабина
-    c.fillStyle = '#1d3a22';
-    c.beginPath();
-    c.arc(10, -10, 17, 0, 6.283);
-    c.fill();
-    c.save();
-    c.beginPath();
-    c.arc(10, -10, 15.5, 0, 6.283);
-    c.clip();
-    if (sanyaReady) {
-      const ih = 48;
-      const iw = ih * (imgSanya.width / imgSanya.height);
-      c.drawImage(imgSanya, 10 - iw / 2, -10 - 26, iw, ih);
-    } else {
-      c.fillStyle = '#ffb23f';
-      c.fillRect(-10, -30, 40, 40);
-    }
-    c.restore();
-    c.strokeStyle = '#7a4a14';
-    c.lineWidth = 3;
-    c.beginPath();
-    c.arc(10, -10, 16.5, 0, 6.283);
-    c.stroke();
-
-    // верхнее крыло
+    // верхнее крыло (за головой пилота)
     const wg = c.createLinearGradient(0, -40, 0, -28);
     wg.addColorStop(0, '#fff0a0');
     wg.addColorStop(0.5, '#ffd23f');
@@ -872,7 +891,6 @@ const Game = (function () {
     c.fill();
     rr(c, 40, -39, 10, 10, 4);
     c.fill();
-
     // стойки крыла
     c.strokeStyle = '#6b3a0a';
     c.lineWidth = 2.6;
@@ -880,6 +898,22 @@ const Game = (function () {
     c.moveTo(-30, -29); c.lineTo(-22, -15);
     c.moveTo(32, -29); c.lineTo(26, -15);
     c.stroke();
+
+    // кабина: тёмный проём, поверх — вырезанная голова Санька без круглой маски
+    c.fillStyle = '#1d3a22';
+    c.beginPath();
+    c.ellipse(8, -9, 20, 11, 0, 0, 6.283);
+    c.fill();
+    if (sanyaReady) {
+      const ih = 58;
+      const iw = ih * (imgSanya.width / imgSanya.height);
+      c.drawImage(imgSanya, 8 - iw / 2, -4 - ih, iw, ih);
+    } else {
+      c.fillStyle = '#ffb23f';
+      c.beginPath();
+      c.arc(8, -28, 18, 0, 6.283);
+      c.fill();
+    }
 
     // капот
     c.fillStyle = '#3b3b46';
@@ -986,7 +1020,10 @@ const Game = (function () {
     setPaused: setPaused,
     update: update,
     render: render,
+    spawnColumn: spawnColumn,
     get WD() { return WD; },
+    get HD() { return HD; },
+    get K() { return K; },
     get GROUND_Y() { return GROUND_Y; },
     get onGameOver() { return onGameOver; },
     set onGameOver(fn) { onGameOver = fn; },

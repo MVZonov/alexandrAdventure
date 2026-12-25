@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.alexandr.kukuruznik" android:versionCode="1" android:versionName="1.0">
+    package="com.alexandr.kukuruznik" android:versionCode="2" android:versionName="1.1">
 
   <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="35" />
 
@@ -14,7 +14,7 @@
     <activity
         android:name=".MainActivity"
         android:exported="true"
-        android:screenOrientation="sensorLandscape"
+        android:screenOrientation="portrait"
         android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|uiMode">
       <intent-filter>
         <action android:name="android.intent.action.MAIN" />

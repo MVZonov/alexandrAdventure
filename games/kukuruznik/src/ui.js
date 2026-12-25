@@ -105,9 +105,9 @@
   function toMenu() {
     Game.release();
     Game.setPaused(false);
-    Game.resetAttract();
     closeHelp();
     showScreen('screenStart');
+    Game.resetAttract();
     $('hud').classList.add('hidden');
     $('btnPause').classList.add('hidden');
     Snd.stopMusic();
