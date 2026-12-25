@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Кукурузник — Санёк летит в BeerMug</title>
+<style>/*__CSS__*/</style>
+</head>
+<body>
+<svg class="svg-defs" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="ico-beer" viewBox="0 0 24 24">
+      <path d="M5 7h11v11a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V7z" fill="#f6a51e" stroke="#6b3a0a" stroke-width="1.6"/>
+      <path d="M16 9h2.2a2.3 2.3 0 0 1 0 4.6H16" fill="none" stroke="#6b3a0a" stroke-width="2"/>
+      <path d="M5 7c0-1.5 2-2 2.7-1.1C8.4 4.8 10 4.4 11 5.2 12 4.2 14 4.6 14 6c1 .1 2 .7 2 1H5z" fill="#fffaf0" stroke="#b08948" stroke-width="1"/>
+      <path d="M8 10v8" stroke="#fff" stroke-opacity=".45" stroke-width="1.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-nuts" viewBox="0 0 24 24">
+      <ellipse cx="8.5" cy="13" rx="5" ry="4.6" transform="rotate(-25 8.5 13)" fill="#d99a57" stroke="#74451a" stroke-width="1.5"/>
+      <ellipse cx="15.5" cy="11" rx="5" ry="4.6" transform="rotate(-25 15.5 11)" fill="#e3ad6b" stroke="#74451a" stroke-width="1.5"/>
+      <circle cx="7" cy="12" r=".9" fill="#74451a"/><circle cx="10" cy="14" r=".9" fill="#74451a"/><circle cx="14" cy="10" r=".9" fill="#74451a"/><circle cx="17" cy="12" r=".9" fill="#74451a"/>
+    </symbol>
+    <symbol id="ico-chips" viewBox="0 0 24 24">
+      <ellipse cx="10" cy="14" rx="7.5" ry="5.2" transform="rotate(-22 10 14)" fill="#e8a520" stroke="#8a5510" stroke-width="1.5"/>
+      <ellipse cx="13.5" cy="10.5" rx="8" ry="5.6" transform="rotate(-22 13.5 10.5)" fill="#ffd048" stroke="#8a5510" stroke-width="1.6"/>
+      <path d="M8 10.5c1.5-2 3-2.3 4.5-1.2 1.4.9 2.8.6 4.2-.6" fill="none" stroke="#b47412" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="ico-col" viewBox="0 0 24 24">
+      <rect x="4" y="3" width="6" height="18" rx="2" fill="#35a56f" stroke="#0e3d2a" stroke-width="1.6"/>
+      <rect x="14" y="3" width="6" height="18" rx="2" fill="#35a56f" stroke="#0e3d2a" stroke-width="1.6"/>
+      <rect x="2.5" y="7" width="9" height="3" rx="1.2" fill="#ffcf4a" stroke="#5b3407" stroke-width="1.2"/>
+      <rect x="12.5" y="13" width="9" height="3" rx="1.2" fill="#ffcf4a" stroke="#5b3407" stroke-width="1.2"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="rotate"><div class="ico">↻</div><div>Поверните телефон горизонтально</div></div>
+
+<div id="app">
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-left">
+      <div class="hud-chip" id="hudBest">РЕКОРД: 0</div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-score" id="hudScore">0</div>
+      <div class="hud-items">
+        <span class="hud-item"><svg><use href="#ico-beer"/></svg><b id="hudBeer">0</b></span>
+        <span class="hud-item"><svg><use href="#ico-nuts"/></svg><b id="hudNuts">0</b></span>
+        <span class="hud-item"><svg><use href="#ico-chips"/></svg><b id="hudChips">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="topBtns">
+    <button id="btnPause" class="icon-btn hidden" type="button" title="Пауза">II</button>
+    <button id="btnMute" class="icon-btn" type="button" title="Звук">♪</button>
+  </div>
+
+  <section id="screenStart" class="screen">
+    <div class="start-panel">
+      <div class="start-kicker">СЕРИЯ ПРО САНЬКА · ВЫПУСК 5</div>
+      <h1 class="game-title">КУКУРУЗ<em>НИК</em></h1>
+      <p class="start-sub">Санёк летит в BeerMug</p>
+      <p class="start-desc">Пятница, BeerMug уже близко — но сначала надо долететь! Санёк за штурвалом кукурузника: удерживай экран, чтобы набирать высоту, уворачивайся от колонн и собирай <b>пиво</b> (+10), <b>чипсы</b> (+7) и <b>орешки</b> (+5). Каждая пройденная колонна — ещё +1!</p>
+      <div class="start-actions">
+        <button id="btnPlay" class="btn-primary" type="button">ВЗЛЁТ ▶</button>
+        <button id="btnHelp" class="btn-ghost" type="button">Как играть</button>
+      </div>
+      <div class="start-meta" id="startMeta"></div>
+    </div>
+  </section>
+
+  <section id="screenPause" class="screen hidden">
+    <div class="modal-card pause-card">
+      <h2 class="modal-title">ПАУЗА</h2>
+      <p class="pause-sub" id="pauseScore">Очки: 0</p>
+      <div class="pause-actions">
+        <button id="btnResume" class="btn-primary" type="button">ПРОДОЛЖИТЬ ▶</button>
+        <button id="btnPauseRestart" class="btn-ghost" type="button">Заново</button>
+        <button id="btnPauseMenu" class="btn-ghost" type="button">В меню</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screenOver" class="screen hidden">
+    <div class="over-card">
+      <div class="over-head">
+        <div class="over-kicker" id="overKicker">ПОЛЁТ ОКОНЧЕН</div>
+        <h2 class="over-title" id="overTitle">Кукурузник приземлился</h2>
+      </div>
+      <div class="over-main">
+        <div class="over-scorebox">
+          <div class="over-score" id="overScore">0</div>
+          <div class="over-medal" id="overMedal"></div>
+        </div>
+        <div class="over-stats" id="overStats"></div>
+      </div>
+      <div class="over-best" id="overBest"></div>
+      <div class="over-actions">
+        <button id="btnRetry" class="btn-primary" type="button">ЕЩЁ РАЗ ▶</button>
+        <button id="btnOverMenu" class="btn-ghost" type="button">В меню</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="helpModal" class="modal hidden">
+    <div class="modal-card">
+      <button id="btnHelpClose" class="icon-btn modal-x" type="button" title="Закрыть">✕</button>
+      <h2 class="modal-title">КАК ИГРАТЬ</h2>
+      <div class="modal-body" id="helpBody"></div>
+    </div>
+  </div>
+</div>
+<script>/*__JS__*/</script>
+</body>
+</html>
