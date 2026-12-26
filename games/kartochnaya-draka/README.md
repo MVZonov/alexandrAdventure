@@ -2,9 +2,11 @@
 
 Карточный рогалик-пародия на «Битву экстрасенсов». Санёк засыпает после пятницы в BeerMug под телевизором, просыпается **в полвторого** — Чухони нет, в голове стучит «похмельный бит», а в эфире объявляют, что «сегодня в выпуске мы ищем Чухонь». Санёк проходит 7 выпусков шоу: кастинг, три испытания и прямой эфир. Модуль самодостаточен и не зависит от кода и ассетов соседних модулей: портреты героев и фоны боя скопированы из `serdce-chukhoni`, механика и код написаны с нуля.
 
+**С 26.12.2026 серия распространяется только как Telegram Mini App** (бот `Alexandr_adventure_bot`, хаб `games/tma`, https://mvzonov.github.io/alexandrAdventure/): игра открывается в общем хабе как `games/polvtorogo/index.html`. **APK больше не собираются** — `kartochnaya-draka.apk` и папка `android/` оставлены архивом прошлой концепции.
+
 ## Быстрый запуск
 
-Открыть `index.html` в браузере (офлайн, без сервера). Телефон держать горизонтально — в портрете показывается подсказка «поверните экран».
+В Telegram — через хаб `games/tma`; локально — открыть `index.html` в браузере (офлайн, без сервера). Телефон держать горизонтально — в портрете показывается подсказка «поверните экран».
 
 ## Состав
 
@@ -13,12 +15,12 @@
 | `src/` | исходники: `data.js` (карты, враги, реликвии, сюжет), `audio.js` (WebAudio), `engine.js` (боёвка), `ui.js` (экраны и ввод), `style.css`, `index.template.html` |
 | `build.js` | сборка одного `index.html` (подставляет CSS, JS и base64-ассеты из `assets/img/`) |
 | `index.html` | собранная версия 1.0 (4 036 270 Б) |
-| `kartochnaya-draka.apk` | APK 1.0 (versionCode 1, `com.alexandr.kartochnaya`, label «Полвторого», 3 064 680 Б) |
-| `android/assets/index.html` | копия `index.html`, встроенная в APK (совпадает побайтово с корневой) |
+| `kartochnaya-draka.apk` | архив: APK 1.0 (versionCode 1, `com.alexandr.kartochnaya`, label «Полвторого», 3 064 680 Б) |
+| `android/assets/index.html` | архив: копия `index.html`, встроенная в APK (на момент сборки совпадала с корневой) |
 | `make_icon.py` | генератор иконки `assets/icons/icon-polvtorogo-512.png` и `android/res/mipmap-*/ic_launcher.png` |
 | `assets/img/` | портреты `sanya.png`, `ruslan.png`, `vitya.png`, `queen.png`, `vovan.png`, `chukhonya.png`, `beermug.png` и фоны `bg-{workshop,street,glamour,rap,market,bar,birmag}.jpg` |
 | `assets/screenshots/` | 14 скриншотов игры (1280×720 десктоп и 844×390 мобильный): старт, пролог, бои, награды, финал, поражение + `contact-sheet.jpg` (обзорный лист 1920×1440) |
-| `android/` | WebView-обёртка, манифест, `build-apk.ps1`, `version-code.txt` |
+| `android/` | архив: WebView-обёртка, манифест, `build-apk.ps1`, `version-code.txt` |
 
 ## Правила игры
 
@@ -77,16 +79,10 @@
 ## Сборка
 
 ```powershell
-# 1. Пересобрать один HTML после правок в src/
 node build.js
-
-# 2. Обновить копию для Android и собрать APK
-Copy-Item .\index.html .\android\assets\index.html -Force
-cd android
-.\build-apk.ps1
 ```
 
-APK появится в корне модуля как `kartochnaya-draka.apk` (плюс побочный `kartochnaya-draka.apk.idsig`). Скрипт сам увеличивает `android/version-code.txt`, подписывает APK debug-keystore из `android/keystore/debug.keystore` и печатает сертификат. Нужны Node.js (для `build.js`), Python с Pillow/numpy (только для пересоздания иконки `make_icon.py`), Android SDK build-tools 35.0.0, platform android-35 и JDK 22. Папки `android/build` и `android/keystore` в git не попадают (см. корневой `.gitignore`).
+После правок в `src/` пересоберите один `index.html` (нужен только Node.js). Для Telegram Mini App отдельная сборка модуля не нужна: из корня репозитория `node games/tma/prepare-site.js _site` копирует игру в `_site/games/polvtorogo/index.html` и вставляет телеграм-мостик. APK больше не собираются (концепция изменена 26.12.2026 на Telegram Mini App); `android/` и `kartochnaya-draka.apk` — архив. `make_icon.py` нужен только для пересоздания иконки (Python с Pillow/numpy).
 
 После правок вёрстки или логики стоит прогнать Playwright-проверку: она проходит весь путь от старта до финала, включая поражение, награды, мобильную раскладку 844×390 и отсутствие ошибок в консоли.
 
@@ -94,7 +90,7 @@ APK появится в корне модуля как `kartochnaya-draka.apk` (
 
 - `node build.js` → `index.html` 4 036 270 Б; `node --check` по JS-исходникам без ошибок.
 - Playwright (Chromium, 1280×720 и 844×390): старт и помощь, пролог из 5 шагов с меткой «ПОЛВТОРОГО», бой (рука 5, БИТ 3, урон по врагу, ход врага, отключка при бите 10 → сброс до 5 и −8 ауры), награда карт, добор в колоду (10→11), босс-награда с амулетом, переходы по выпускам, финальный бой с «Похмельным битом» (95), экран победы, финальная история и сообщение «Чухонь найдена», поражение и повтор, мобильная раскладка без переполнений и перекрытий, клавиатура, возврат в меню; ошибок консоли нет.
-- APK: `aapt2`, `javac`, `d8`, `zipalign`, `apksigner` — подпись проверена, `assets/index.html` в APK побайтово совпадает с `index.html`.
+- APK (архив, до 26.12.2026): `aapt2`, `javac`, `d8`, `zipalign`, `apksigner` — подпись проверена, `assets/index.html` в APK побайтово совпадал с `index.html` на момент сборки.
 
 ## Документация
 
