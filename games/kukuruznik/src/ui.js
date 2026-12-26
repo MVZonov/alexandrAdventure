@@ -287,8 +287,18 @@
       if (document.hidden && Game.S.state === 'playing') pauseGame(true);
     });
 
-    window.addEventListener('resize', function () { Game.resize(); });
-    window.addEventListener('orientationchange', function () { setTimeout(function () { Game.resize(); }, 120); });
+    // Тот же медиазапрос, что показывает оверлей «Поверните телефон вертикально»
+    // в style.css: если он активен во время полёта, ставим игру на паузу.
+    const rotateMq = window.matchMedia ? window.matchMedia('(orientation: landscape) and (max-height: 540px)') : null;
+    function pauseIfRotated() {
+      if (Game.S.state === 'playing' && rotateMq && rotateMq.matches) pauseGame(true);
+    }
+    if (rotateMq) {
+      if (rotateMq.addEventListener) rotateMq.addEventListener('change', pauseIfRotated);
+      else if (rotateMq.addListener) rotateMq.addListener(pauseIfRotated);
+    }
+    window.addEventListener('resize', function () { Game.resize(); pauseIfRotated(); });
+    window.addEventListener('orientationchange', function () { setTimeout(function () { Game.resize(); pauseIfRotated(); }, 120); });
     window.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 
     let last = 0;
