@@ -1852,7 +1852,10 @@ const Game = (function () {
         if (Game.S.state === 'playing') {
           if (!keysDown[code]) { keysDown[code] = true; Game.press(); }
         } else if (Game.S.state === 'attract' && code === 'Space' && !$('screenStart').classList.contains('hidden')) {
-          Snd.ensure(); startGame();
+          Snd.ensure();
+          startGame();
+          keysDown[code] = true;
+          Game.press();
         } else if (Game.S.state === 'dead' && code === 'Space') {
           startGame();
           keysDown[code] = true;
