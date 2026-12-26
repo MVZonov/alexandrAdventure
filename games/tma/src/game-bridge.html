@@ -5,6 +5,12 @@
 (function () {
   var tg = window.Telegram && window.Telegram.WebApp;
   if (!tg) return;
+  // В iOS-клиенте нативные кнопки «Назад» и меню висят в верхних углах поверх WebView,
+  // а content-safe-area в fullscreen может приходить нулевым — помечаем страницу,
+  // чтобы CSS игр мог заложить запас под эти кнопки.
+  if (tg.platform === 'ios' || /iPhone|iPad|iPod/i.test(navigator.userAgent || '')) {
+    document.documentElement.classList.add('tg-ios');
+  }
   function safe(fn) { try { fn(); } catch (e) {} }
   function goHub() {
     safe(function () { if (tg.BackButton && typeof tg.BackButton.hide === 'function') tg.BackButton.hide(); });
