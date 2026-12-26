@@ -35,8 +35,9 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 #app {
   --sw: 390px;
   --sh: 844px;
-  /* iPhone: чёлка/камера (safe-area) + верхняя панель Telegram в fullscreen */
-  --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  /* iPhone: зона с камерой (safe-area) или интерфейс Telegram — что больше.
+     Не сумма: сумма уводила HUD слишком низко в игру. */
+  --safe-top: max(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)), var(--tg-content-safe-area-inset-top, 0px));
   position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(100vw, 62vh);
   width: min(100vw, 62dvh);
