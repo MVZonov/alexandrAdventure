@@ -55,26 +55,9 @@
     });
   }
 
-  function openHelp() {
-    Snd.ensure();
-    Snd.sfx('click');
-    const body = $('helpBody');
-    if (!body.dataset.built) {
-      body.innerHTML = HELP_TEXT.map(function (row) {
-        return '<div class="help-row"><b>' + row[0] + '</b><span>' + row[1] + '</span></div>';
-      }).join('');
-      body.dataset.built = '1';
-    }
-    $('helpModal').classList.remove('hidden');
-  }
-  function closeHelp() {
-    $('helpModal').classList.add('hidden');
-  }
-
   function startGame() {
     Snd.ensure();
     Snd.setMuted(state.muted);
-    closeHelp();
     showScreen(null);
     $('hud').classList.remove('hidden');
     $('btnPause').classList.remove('hidden');
@@ -105,7 +88,6 @@
   function toMenu() {
     Game.release();
     Game.setPaused(false);
-    closeHelp();
     showScreen('screenStart');
     Game.resetAttract();
     $('hud').classList.add('hidden');
@@ -202,9 +184,6 @@
     updateStartMeta();
 
     $('btnPlay').addEventListener('click', function () { Snd.sfx('click'); startGame(); });
-    $('btnHelp').addEventListener('click', openHelp);
-    $('btnHelpClose').addEventListener('click', closeHelp);
-    $('helpModal').addEventListener('click', function (e) { if (e.target === $('helpModal')) closeHelp(); });
     $('btnRetry').addEventListener('click', function () { Snd.sfx('click'); startGame(); });
     $('btnOverMenu').addEventListener('click', function () { Snd.sfx('click'); toMenu(); });
     $('btnPause').addEventListener('click', function () { pauseGame(true); });
@@ -222,11 +201,6 @@
       if (isTypingTarget(e)) return;
       const code = e.code;
       const isLift = code === 'Space' || code === 'ArrowUp' || code === 'KeyW';
-      const helpOpen = !$('helpModal').classList.contains('hidden');
-      if (helpOpen) {
-        if (code === 'Escape' || code === 'Enter') { e.preventDefault(); closeHelp(); }
-        return;
-      }
       if (isLift) {
         e.preventDefault();
         if (e.repeat) return;
