@@ -44,16 +44,16 @@
   .controls{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none}
   #game[data-scene="playing"] .controls{display:block}
   .pad{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px}
-  .pad-left{left:calc(14px + env(safe-area-inset-left))}
-  .pad-right{right:calc(14px + env(safe-area-inset-right))}
+  .pad-left{left:calc(4px + env(safe-area-inset-left))}
+  .pad-right{right:calc(4px + env(safe-area-inset-right))}
   .btn-pad{pointer-events:auto;width:clamp(82px,24vmin,112px);height:clamp(82px,24vmin,112px);border-radius:50%;
-    border:2px solid rgba(255,255,255,.62);background:rgba(12,24,42,.56);color:#fff;
+    border:2px solid rgba(255,255,255,.42);background:rgba(12,24,42,.26);color:#fff;
     font-size:clamp(24px,4.8vmin,34px);line-height:1;display:grid;place-items:center;
     backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);touch-action:none;cursor:pointer;
-    box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .06s,background .12s,border-color .12s}
-  .btn-pad.active{background:rgba(255,204,77,.8);border-color:#fff;color:#16243a;transform:scale(.94)}
+    box-shadow:0 6px 16px rgba(0,0,0,.16);transition:transform .06s,background .12s,border-color .12s}
+  .btn-pad.active{background:rgba(255,204,77,.6);border-color:rgba(255,255,255,.85);color:#16243a;transform:scale(.94)}
   .btn-jump{width:clamp(100px,28vmin,132px);height:clamp(100px,28vmin,132px);
-    background:rgba(255,204,77,.42);border-color:rgba(255,204,77,.9);font-size:clamp(26px,5.6vmin,38px)}
+    background:rgba(255,204,77,.16);border-color:rgba(255,204,77,.58);font-size:clamp(26px,5.6vmin,38px)}
 
   .screen{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:18px;
     background:radial-gradient(130% 120% at 50% 12%,rgba(24,48,84,.93),rgba(4,8,16,.97))}
@@ -260,12 +260,16 @@
   #screen-brief #panel-vitya{height:104px!important}
   #screen-brief #panel-vitya .panel-photo{width:92px!important;height:100px!important}
   #screen-win .panel-photo{width:clamp(64px,14vmin,88px)!important}
+  /* Кнопки на комикс-экранах всегда целиком видны: контент прокручивается, кнопка закреплена внизу */
+  #screen-brief .comic-page, #screen-win .comic-page, #screen-lose .comic-page{
+    height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+    justify-content:flex-start!important;gap:4px!important;padding:0 0 4px!important;-webkit-overflow-scrolling:touch;
+  }
+  #screen-brief .btn-main, #screen-win .btn-main, #screen-lose .btn-main{
+    position:sticky;bottom:4px;z-index:8;align-self:center;flex:0 0 auto;margin-top:auto;
+  }
   /* Очень низкий экран (Android в шапке Telegram): комиксы не режем, а прокручиваем */
   @media (max-height:320px){
-    #screen-brief .comic-page, #screen-win .comic-page{
-      height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
-      justify-content:flex-start!important;gap:4px!important;padding:0 0 4px!important;-webkit-overflow-scrolling:touch;
-    }
     #screen-brief .comic-strip, #screen-win .comic-strip{height:auto!important;flex:0 0 auto!important;overflow:visible!important;gap:6px!important}
     #screen-brief .panel, #screen-win .panel{height:auto!important;min-height:72px!important;overflow:visible!important;padding:4px!important}
     #screen-brief .bubble, #screen-win .bubble{max-height:none!important;overflow:visible!important}
@@ -275,7 +279,6 @@
     #screen-brief .panel-photo{width:clamp(40px,10vmin,54px)!important}
     #screen-brief #panel-vitya{height:auto!important;min-height:68px!important}
     #screen-brief #panel-vitya .panel-photo{width:clamp(54px,12vmin,68px)!important;height:auto!important}
-    #screen-brief .btn-main, #screen-win .btn-main{align-self:center;flex:0 0 auto}
     #screen-win .stats{gap:4px!important}
     #screen-win .stat{padding:2px 7px!important}
   }
@@ -492,7 +495,9 @@
   var screenBrief = document.getElementById('screen-brief');
 
   var VIEW_H = 270;
-  var WORLD_W = 2600;
+  // +120 world units в конце уровня: камера доводит BeerMug и Руслана левее кнопки прыжка,
+  // чтобы она их не перекрывала на телефоне.
+  var WORLD_W = 2720;
   var WORLD_H = 300;
   var GROUND_Y = 232;
   var GRAVITY = 1520;
@@ -697,11 +702,10 @@
     [1930, 1868, 2050], [2262, 2200, 2400], [2424, 2376, 2492]
   ];
 
-  function makeEnemies(type, spots) {
-    spots = spots || ENEMY_SPOTS;
+  function makeEnemies(type) {
     var list = [];
-    for (var i = 0; i < spots.length; i++) {
-      var s = spots[i];
+    for (var i = 0; i < ENEMY_SPOTS.length; i++) {
+      var s = ENEMY_SPOTS[i];
       var h = type === 'zhritsa' ? 25 : type === 'courier' ? 24 : type === 'turnikmen' ? 24 : 21;
       var w = type === 'zhritsa' ? 17 : type === 'courier' ? 18 : 16;
       var speed = type === 'zhritsa' ? 30 : type === 'courier' ? 46 : type === 'turnikmen' ? 34 : 38;
@@ -715,42 +719,7 @@
   }
 
   var proto = makeLevel();
-  var LEVEL_CONFIGS = [
-    null,
-    {
-      grounds: [[0,500],[560,980],[1040,1480],[1540,2020],[2080,2600]],
-      platforms: [[120,196,70],[230,160,60],[380,196,70],[600,190,70],[720,160,60],[850,124,50],[1080,196,80],[1200,160,60],[1320,124,50],[1600,196,80],[1720,160,60],[1840,124,50],[2120,196,70],[2240,160,70]],
-      items: [['beer',90,214],['beer',700,178],['beer',1160,178],['beer',1660,178],['beer',2250,178],['beer',2470,214],['nuts',150,214],['nuts',420,178],['nuts',740,160],['nuts',1230,160],['nuts',1350,124],['nuts',1740,160],['nuts',1880,124],['nuts',2300,160],['chips',300,212],['chips',620,178],['chips',1080,178],['chips',1500,212],['chips',1800,178],['chips',2380,212]],
-      enemySpots: [[260,160,480],[700,580,960],[1150,1060,1450],[1750,1560,2000],[2300,2100,2550],[2420,2300,2550]],
-      finish: {x:2508,y:118,w:84,h:114},
-      checkpoints: [{x:1040},{x:1540}]
-    },
-    {
-      grounds: [[0,420],[480,860],[920,1300],[1360,1760],[1820,2200],[2260,2600]],
-      platforms: [[110,196,60],[220,160,50],[360,196,60],[560,190,60],[680,160,50],[800,124,50],[1000,196,70],[1120,160,50],[1240,124,50],[1440,196,70],[1560,160,50],[1680,124,50],[1880,196,60],[2000,160,60],[2180,196,60],[2320,160,60]],
-      items: [['beer',90,214],['beer',640,178],['beer',1080,178],['beer',1520,178],['beer',1960,178],['beer',2440,214],['nuts',160,214],['nuts',390,178],['nuts',700,142],['nuts',1140,142],['nuts',1280,106],['nuts',1600,142],['nuts',2020,142],['nuts',2360,142],['chips',250,212],['chips',580,178],['chips',1020,178],['chips',1460,178],['chips',1900,178],['chips',2400,212]],
-      enemySpots: [[240,140,400],[650,500,840],[1080,940,1280],[1540,1380,1740],[2050,1840,2180],[2400,2280,2550]],
-      finish: {x:2508,y:118,w:84,h:114},
-      checkpoints: [{x:920},{x:1820}]
-    },
-    {
-      grounds: [[0,2600]],
-      platforms: [[1500,200,70],[1600,165,70],[1700,130,70],[1800,95,70],[1900,60,70],[2000,25,70],[2120,25,140]],
-      items: [['beer',180,214],['beer',600,214],['beer',1100,214],['beer',1450,214],['beer',1520,178],['beer',1620,143],['beer',1720,108],['beer',1820,73],['beer',2050,43],['beer',2200,43],['nuts',300,214],['nuts',800,214],['nuts',1250,214],['nuts',1560,143],['nuts',1760,73],['nuts',1950,43],['chips',400,212],['chips',1000,212],['chips',1350,212],['chips',1680,143],['chips',1850,73],['chips',2140,43]],
-      enemySpots: [[320,200,450],[950,850,1100],[1400,1300,1500]],
-      finish: {x:2120,y:0,w:100,h:60},
-      checkpoints: [{x:700},{x:1500}]
-    }
-  ];
-  function buildConfigLevel(cfg) {
-    var lv = { solids: [], platforms: [], items: [], enemies: [], finish: cfg.finish, checkpoints: cfg.checkpoints, enemySpots: cfg.enemySpots };
-    for (var i = 0; i < cfg.grounds.length; i++) { var g = cfg.grounds[i]; lv.solids.push({x:g[0], y:GROUND_Y, w:g[1]-g[0], h:WORLD_H-GROUND_Y, kind:'ground'}); }
-    for (var j = 0; j < cfg.platforms.length; j++) { var p = cfg.platforms[j]; lv.platforms.push({x:p[0], y:p[1], w:p[2], h:8}); }
-    for (var k = 0; k < cfg.items.length; k++) { var it = cfg.items[k]; lv.items.push({type:it[0], x:it[1], y:it[2], w:12, h:14, taken:false, t:(it[1]*0.37)%6.28}); }
-    return lv;
-  }
-  var LEVELS = [proto, buildConfigLevel(LEVEL_CONFIGS[1]), buildConfigLevel(LEVEL_CONFIGS[2]), buildConfigLevel(LEVEL_CONFIGS[3])];
-  var level = JSON.parse(JSON.stringify(LEVELS[0]));
+  var level = JSON.parse(JSON.stringify(proto));
 
   var player = {
     x: 40, y: GROUND_Y - 22, w: 12, h: 22,
@@ -1007,8 +976,8 @@
     stopVitekSong();
     ensureAudio();
     startMusic();
-    level = JSON.parse(JSON.stringify(LEVELS[levelIndex]));
-    level.enemies = makeEnemies(THEMES[levelIndex].enemy, level.enemySpots);
+    level = JSON.parse(JSON.stringify(proto));
+    level.enemies = makeEnemies(THEMES[levelIndex].enemy);
     score = 0;
     lives = 3;
     elapsed = 0;
@@ -1641,19 +1610,7 @@
     ctx.textAlign = 'left';
   }
 
-  function drawKremlin(time) {
-    var fx = level.finish.x, fy = level.finish.y;
-    ctx.fillStyle = '#8b2a2a'; ctx.fillRect(fx - 10, fy + 30, 120, 150);
-    ctx.fillStyle = '#b33a3a'; ctx.fillRect(fx - 10, fy + 30, 120, 10);
-    ctx.fillStyle = '#6f1f1f'; ctx.fillRect(fx - 2, fy + 18, 104, 14);
-    ctx.fillStyle = '#ffd166';
-    ctx.beginPath(); ctx.moveTo(fx + 14, fy + 30); ctx.lineTo(fx + 20, fy + 10); ctx.lineTo(fx + 26, fy + 30); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(fx + 74, fy + 30); ctx.lineTo(fx + 80, fy + 10); ctx.lineTo(fx + 86, fy + 30); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#f4efe3'; ctx.fillRect(fx + 28, fy + 70, 44, 18);
-    ctx.fillStyle = '#8b2a2a'; ctx.font = 'bold 12px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('КРЕМЛЬ', fx + 50, fy + 84); ctx.textAlign = 'left';
-  }
   function drawBeerMug(time) {
-    if (levelIndex === 3) { drawKremlin(time); return; }
     var bx = 2440;
     var by = 146;
     var bw = 160;
@@ -1707,10 +1664,10 @@
   }
 
   function drawRuslan(time) {
-    var x = levelIndex === 3 ? 2280 : 2524;
-    var by = levelIndex === 3 ? 70 : GROUND_Y;
+    var x = 2524;
+    var by = GROUND_Y;
     var wave = Math.sin(time * 3.2);
-    var near = player.x > (levelIndex === 3 ? 2000 : 2300);
+    var near = player.x > 2300;
 
     ctx.save();
     ctx.translate(x, by);

@@ -179,8 +179,13 @@ body.in-tg #playerBar { display: none; }
 
   var tg = window.Telegram && window.Telegram.WebApp;
   // В Telegram (iOS/Android/Desktop/Web) панель с кнопкой «Все игры» не нужна:
-  // назад — нативная кнопка BackButton, а игра получает всю высоту экрана.
+  // игра открывается отдельной страницей во весь экран, назад — нативная кнопка BackButton.
+  // Вне Telegram (обычный браузер) остаётся встроенный iframe с панелью и кнопкой «‹ Все игры».
   var inTg = !!(tg && ((tg.platform && tg.platform !== 'unknown') || tg.initData));
+  // Версия сайта подставляется в prepare-site.js при публикации; нужна, чтобы
+  // iPhone/Telegram WebView не взяли старую игру из кэша после обновления.
+  var SITE_VER = '__SITE_VER__';
+  if (SITE_VER.indexOf('__') === 0) SITE_VER = 'dev';
   if (inTg) document.body.classList.add('in-tg');
 
   function safe(fn) { try { fn(); } catch (e) {} }
@@ -190,10 +195,10 @@ body.in-tg #playerBar { display: none; }
   safe(function () { if (tg && typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes(); });
   safe(function () { if (tg && typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0b1a2c'); });
   safe(function () { if (tg && typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0b1a2c'); });
+  safe(function () { if (tg && typeof tg.onEvent === 'function') tg.onEvent('viewportChanged', function () { window.dispatchEvent(new Event('resize')); }); });
   safe(function () {
     if (tg && typeof tg.onEvent === 'function') {
-      tg.onEvent('viewportChanged', function () { window.dispatchEvent(new Event('resize')); });
-      tg.onEvent('backButtonClicked', function () { closeGame(); });
+      tg.onEvent('backButtonClicked', function () { if (!inTg) closeGame(); });
     }
   });
 
@@ -238,12 +243,21 @@ body.in-tg #playerBar { display: none; }
   function openGame(id) {
     var g = findGame(id);
     if (!g) return;
-    current = g;
-    playerTitle.textContent = g.title;
-    playerHint.textContent = g.orient === 'vert' ? 'Вертикальная аркада' : 'Поверни телефон горизонтально ↻';
     // Тот же жест, что открыл игру: заранее разрешаем Web Audio играть
     // даже с выключенным переключателем звука на iPhone.
     safe(function () { if (window.navigator && navigator.audioSession) navigator.audioSession.type = 'playback'; });
+    safe(function () { if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.impactOccurred === 'function') tg.HapticFeedback.impactOccurred('light'); });
+    if (inTg) {
+      // В Telegram открываем игру отдельной страницей, без вложенного iframe:
+      // так надёжнее работают касания и звук на iOS-WebView. Кнопку «Назад»
+      // на странице игры показывает мостик, который добавляет prepare-site.js.
+      requestFullscreen();
+      location.href = g.url + '?v=' + encodeURIComponent(SITE_VER);
+      return;
+    }
+    current = g;
+    playerTitle.textContent = g.title;
+    playerHint.textContent = g.orient === 'vert' ? 'Вертикальная аркада' : 'Поверни телефон горизонтально ↻';
     frame.src = g.url;
     home.hidden = true;
     player.hidden = false;
@@ -252,7 +266,6 @@ body.in-tg #playerBar { display: none; }
     safe(function () { history.replaceState({ game: g.id }, '', '#' + g.id); });
     setBackButton(true);
     requestFullscreen();
-    safe(function () { if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.impactOccurred === 'function') tg.HapticFeedback.impactOccurred('light'); });
   }
 
   function closeGame() {
@@ -269,6 +282,8 @@ body.in-tg #playerBar { display: none; }
   document.getElementById('btnBack').addEventListener('click', function () { closeGame(); });
 
   renderCards();
+  // Возврат со страницы игры: нативная кнопка «Назад» не должна висеть в хабе.
+  if (inTg) setBackButton(false);
 
   var startId = (location.hash || '').replace('#', '');
   if (startId && findGame(startId)) openGame(startId);

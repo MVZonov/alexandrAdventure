@@ -1,0 +1,34 @@
+<!-- Telegram-мостик для страниц игр в опубликованном Mini App (вставляется prepare-site.js).
+     Показывает нативную кнопку «Назад» и возвращает в список игр; включает fullscreen по первому касанию. -->
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function () {
+  var tg = window.Telegram && window.Telegram.WebApp;
+  if (!tg) return;
+  function safe(fn) { try { fn(); } catch (e) {} }
+  function goHub() {
+    safe(function () { if (tg.BackButton && typeof tg.BackButton.hide === 'function') tg.BackButton.hide(); });
+    location.href = '../../';
+  }
+  function fullscreen() {
+    safe(function () {
+      if (typeof tg.requestFullscreen === 'function' && (!tg.isVersionAtLeast || tg.isVersionAtLeast('8.0')) && tg.isFullscreen !== true) tg.requestFullscreen();
+    });
+  }
+  safe(function () { tg.ready(); });
+  safe(function () { tg.expand(); });
+  safe(function () { if (typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes(); });
+  safe(function () { if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0b1a2c'); });
+  safe(function () { if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0b1a2c'); });
+  safe(function () {
+    if (tg.BackButton && typeof tg.BackButton.show === 'function') tg.BackButton.show();
+    if (typeof tg.onEvent === 'function') tg.onEvent('backButtonClicked', goHub);
+    else if (tg.BackButton && typeof tg.BackButton.onClick === 'function') tg.BackButton.onClick(goHub);
+  });
+  // Хаб обычно уже включил fullscreen до перехода; если игру открыли по прямой
+  // ссылке (deep link) — включим по первому касанию/клику.
+  fullscreen();
+  document.addEventListener('touchstart', fullscreen, true);
+  document.addEventListener('pointerdown', fullscreen, true);
+})();
+</script>
