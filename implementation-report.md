@@ -117,6 +117,13 @@
 - **Артефакты:** `index.html` 517 790 Б; `kukuruznik.apk` 443 240 Б, versionCode 3, versionName 1.2, `com.alexandr.kukuruznik`, label «Кукурузник», `screenOrientation="portrait"`, подпись debug-ключом (SHA-256 `c681137d06c9953ebc63e86b6d11f967eef16f513a8e43034df4b29658518094`); `android/assets/index.html` побайтово совпадает с корневым `index.html`; в `assets/screenshots/` — 8 скриншотов и `contact-sheet.jpg`.
 - **Статус:** изолированный модуль `games/kukuruznik`; версия 1.2 — портретная ориентация, вариативные колонны, полная голова Санька, одноцветный заголовок, самолёт «Пиволёт» и удалённый раздел «Как играть»; `README.md` модуля описывает состав, правила и сборку.
 
+## 6а. Telegram Mini App — модуль `games/tma` (бот `Alexandr_adventure_bot`)
+
+- **Что это:** единый Telegram Mini App для всех пяти игр: на старте хаб с выбором игры (5 карточек с иконками, жанром и описанием), выбранная игра открывается во встроенном `iframe`, возврат — кнопка «‹ Все игры» или нативная кнопка «Назад» Telegram (`BackButton`).
+- **Интеграция Telegram:** `ready()`, `expand()`, `disableVerticalSwipes()`, цвет шапки и фона `#0b1a2c`, `BackButton.show()/hide()` + `backButtonClicked`, `requestFullscreen()` / `exitFullscreen()` (Bot API 8.0+), виброотдача; высота окна по `--tg-viewport-stable-height`; deep link `#<id>` (например, `#kukuruznik`).
+- **Артефакты:** `games/tma/src/index.template.html`, `games/tma/icons/*.png` (128×128), `games/tma/build.js` → `games/tma/index.html` (153 КБ), `games/tma/prepare-site.js` собирает `_site` (хаб + `games/<id>/index.html`), workflow `.github/workflows/tma.yml` (Node 20 → GitHub Pages), `games/tma/README.md`.
+- **Публикация:** https://mvzonov.github.io/alexandrAdventure/ ; в @BotFather для бота `Alexandr_adventure_bot` указывается `/newapp` с этим URL. Проверка Playwright (390×844 и 1280×720, мок Telegram WebApp): все 5 карточек, открытие каждой игры в iframe, запуск и пауза «Кукурузника», возврат по `backButtonClicked` и по кнопке, deep link, работа без SDK в браузере; ошибок консоли нет.
+
 ## 7. Общие технические принципы
 
 - Один офлайн-HTML на игру, без внешних библиотек, сети, рекламы, донатов и телеметрии.

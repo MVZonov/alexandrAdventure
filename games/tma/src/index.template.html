@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0b1a2c">
+<title>Игры про Санька — выбери игру</title>
+<style>
+:root {
+  --gold: #ffd23f;
+  --line: rgba(255, 224, 120, .32);
+  --card-1: rgba(16, 42, 68, .94);
+  --card-2: rgba(9, 24, 40, .9);
+  --text: #fff8e6;
+  --muted: #9fb6cc;
+  --body: #c9dbec;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body {
+  margin: 0; padding: 0; height: 100%;
+  color: var(--text);
+  font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+  background: #0b1a2c;
+  overscroll-behavior: none;
+}
+body {
+  height: var(--tg-viewport-stable-height, 100%);
+  overflow: hidden;
+  background: radial-gradient(1200px 800px at 50% 0%, #17334f 0%, #0b1a2c 55%, #060e18 100%);
+}
+
+/* ---------- Выбор игры ---------- */
+#home {
+  height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: calc(16px + var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(22px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  display: flex; flex-direction: column; align-items: center;
+}
+.home-wrap { width: 100%; max-width: 640px; }
+.kicker {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 12px; font-weight: 900; letter-spacing: .12em; text-transform: uppercase;
+  color: #ffe08a; background: rgba(9, 24, 40, .82); border: 1px solid var(--line);
+  border-radius: 999px; padding: 5px 14px;
+}
+.title {
+  font-family: 'Arial Black', Impact, 'Segoe UI', sans-serif;
+  font-size: clamp(32px, 10.5vw, 54px); line-height: .98;
+  margin: 12px 0 8px; color: var(--gold); letter-spacing: .01em;
+  text-shadow: 0 4px 0 #8a3a12, 0 7px 0 #5a2a08, 0 0 26px rgba(255, 200, 80, .35);
+}
+.sub { margin: 0 0 16px; color: var(--body); font-size: clamp(14px, 4vw, 16px); line-height: 1.45; }
+.cards { display: flex; flex-direction: column; gap: 12px; }
+.card {
+  position: relative; display: flex; align-items: center; gap: 14px;
+  width: 100%; text-align: left; padding: 12px 14px;
+  border-radius: 18px; border: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--card-1), var(--card-2));
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .35);
+  color: var(--text); cursor: pointer; font: inherit;
+  transition: transform .08s ease, border-color .15s ease;
+}
+.card:hover { border-color: rgba(255, 224, 120, .55); }
+.card:active { transform: scale(.985); }
+.card-ico {
+  width: 64px; height: 64px; flex: 0 0 auto; overflow: hidden;
+  border-radius: 16px; border: 2px solid var(--gold); background: #0b1a2c;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, .35);
+}
+.card-ico img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.card-body { flex: 1 1 auto; min-width: 0; display: block; }
+.card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.card-title { font-size: clamp(16px, 4.8vw, 20px); font-weight: 900; color: #fff; }
+.badge {
+  font-size: 10.5px; font-weight: 800; letter-spacing: .05em; text-transform: uppercase;
+  padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line);
+  color: #ffe08a; background: rgba(9, 24, 40, .75); white-space: nowrap;
+}
+.badge.vert { color: #bff0c8; border-color: rgba(120, 220, 150, .45); }
+.card-desc { display: block; margin-top: 5px; font-size: clamp(12.5px, 3.6vw, 14px); line-height: 1.4; color: var(--body); }
+.card-go {
+  flex: 0 0 auto; width: 40px; height: 40px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(180deg, #ffe27a, #ffb82e); color: #3a2206;
+  font-weight: 900; font-size: 16px; box-shadow: 0 4px 0 #8a5510;
+}
+.home-foot { margin-top: 16px; font-size: 12px; color: var(--muted); text-align: center; line-height: 1.4; }
+
+/* ---------- Открытая игра ---------- */
+#player { height: 100%; display: flex; flex-direction: column; }
+#playerBar {
+  flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
+  padding: calc(6px + var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))) 10px 6px;
+  background: #0b1a2c; border-bottom: 1px solid rgba(255, 224, 120, .25);
+}
+#btnBack {
+  flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px;
+  background: rgba(10, 30, 46, .82); color: #fff4d6;
+  font: inherit; font-size: 14px; font-weight: 800;
+  padding: 8px 12px; cursor: pointer; white-space: nowrap;
+}
+#btnBack:active { transform: translateY(1px); }
+#playerTitle { font-size: 14px; font-weight: 900; color: #ffe08a; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#playerHint { margin-left: auto; font-size: 11px; color: var(--muted); text-align: right; white-space: nowrap; }
+#frameWrap { position: relative; flex: 1 1 auto; min-height: 0; background: #060e18; }
+#gameFrame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #060e18; }
+</style>
+</head>
+<body>
+
+<section id="home">
+  <div class="home-wrap">
+    <div class="kicker">СЕРИЯ ПРО САНЬКА · 5 ИГР</div>
+    <h1 class="title">ВЫБЕРИ ИГРУ</h1>
+    <p class="sub">Пятница, BeerMug и вся компания: платформер, файтинг, комикс-приключение, карточный рогалик и аркада-полёт. Всё офлайн, рекорды — на устройстве.</p>
+    <main id="gameList" class="cards"></main>
+    <div class="home-foot">Игры серии работают без интернета и рекламы</div>
+  </div>
+</section>
+
+<section id="player" hidden>
+  <div id="playerBar">
+    <button id="btnBack" type="button">‹ Все игры</button>
+    <span id="playerTitle"></span>
+    <span id="playerHint"></span>
+  </div>
+  <div id="frameWrap">
+    <iframe id="gameFrame" allow="autoplay; fullscreen" allowfullscreen title="Игра"></iframe>
+  </div>
+</section>
+
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var GAMES = [
+    {
+      id: 'friday', title: 'Пятница Александра', genre: 'Платформер', orient: 'horiz',
+      desc: 'Санёк-сварщик идёт через четыре пятницы к BeerMug: турникмены, гламурные дивы, алкаши, погоня Вити и Кремль.',
+      url: 'games/friday/index.html', icon: '__ICON_FRIDAY__'
+    },
+    {
+      id: 'brawl', title: 'Драка у Бирмага', genre: 'Файтинг', orient: 'horiz',
+      desc: 'Санёк и Руслан против Турникмэна Вована, Королевы Гламуры и Босса Виктора: суперы, комбо и добивание «ДОБЕЙ!».',
+      url: 'games/brawl/index.html', icon: '__ICON_BRAWL__'
+    },
+    {
+      id: 'chukhonya', title: 'Сердце Чухони', genre: 'Комикс-приключение', orient: 'horiz',
+      desc: 'Пять глав и пять мини-игр: сварка сердца, погоня от Вити, рэп-батл, букет и свидание у Бирмага.',
+      url: 'games/chukhonya/index.html', icon: '__ICON_CHUKHONYA__'
+    },
+    {
+      id: 'polvtorogo', title: 'Полвторого', genre: 'Карточный рогалик', orient: 'horiz',
+      desc: 'Семь выпусков шоу, похмельный бит 0–10, тридцать карт и финальный бой — найди Чухонь и вернись из телевизора.',
+      url: 'games/polvtorogo/index.html', icon: '__ICON_POLVTOROGO__'
+    },
+    {
+      id: 'kukuruznik', title: 'Кукурузник', genre: 'Аркада-полёт', orient: 'vert',
+      desc: 'Санёк летит в BeerMug на пивном кукурузнике «Пиволёт»: колонны, просветы, пиво, чипсы, орешки и медали.',
+      url: 'games/kukuruznik/index.html', icon: '__ICON_KUKURUZNIK__'
+    }
+  ];
+
+  var home = document.getElementById('home');
+  var player = document.getElementById('player');
+  var frame = document.getElementById('gameFrame');
+  var playerTitle = document.getElementById('playerTitle');
+  var playerHint = document.getElementById('playerHint');
+  var list = document.getElementById('gameList');
+  var current = null;
+
+  var tg = window.Telegram && window.Telegram.WebApp;
+
+  function safe(fn) { try { fn(); } catch (e) {} }
+
+  safe(function () { if (tg) tg.ready(); });
+  safe(function () { if (tg) tg.expand(); });
+  safe(function () { if (tg && typeof tg.disableVerticalSwipes === 'function') tg.disableVerticalSwipes(); });
+  safe(function () { if (tg && typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0b1a2c'); });
+  safe(function () { if (tg && typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0b1a2c'); });
+  safe(function () {
+    if (tg && typeof tg.onEvent === 'function') {
+      tg.onEvent('viewportChanged', function () { window.dispatchEvent(new Event('resize')); });
+      tg.onEvent('backButtonClicked', function () { closeGame(); });
+    }
+  });
+
+  function findGame(id) {
+    for (var i = 0; i < GAMES.length; i++) if (GAMES[i].id === id) return GAMES[i];
+    return null;
+  }
+
+  function renderCards() {
+    list.innerHTML = GAMES.map(function (g) {
+      return '<button type="button" class="card" data-id="' + g.id + '">' +
+        '<span class="card-ico"><img src="' + g.icon + '" alt=""></span>' +
+        '<span class="card-body">' +
+          '<span class="card-top"><span class="card-title">' + g.title + '</span>' +
+          '<span class="badge ' + (g.orient === 'vert' ? 'vert' : 'horiz') + '">' + g.genre + '</span></span>' +
+          '<span class="card-desc">' + g.desc + '</span>' +
+        '</span>' +
+        '<span class="card-go" aria-hidden="true">▶</span>' +
+      '</button>';
+    }).join('');
+    list.addEventListener('click', function (e) {
+      var card = e.target && e.target.closest ? e.target.closest('.card') : null;
+      if (card) openGame(card.getAttribute('data-id'));
+    });
+  }
+
+  function setBackButton(show) {
+    if (!tg || !tg.BackButton) return;
+    safe(function () { if (show) tg.BackButton.show(); else tg.BackButton.hide(); });
+  }
+  function requestFullscreen() {
+    if (!tg) return;
+    safe(function () {
+      if (typeof tg.requestFullscreen === 'function' && (!tg.isVersionAtLeast || tg.isVersionAtLeast('8.0'))) tg.requestFullscreen();
+    });
+  }
+  function exitFullscreen() {
+    if (!tg) return;
+    safe(function () { if (typeof tg.exitFullscreen === 'function') tg.exitFullscreen(); });
+  }
+
+  function openGame(id) {
+    var g = findGame(id);
+    if (!g) return;
+    current = g;
+    playerTitle.textContent = g.title;
+    playerHint.textContent = g.orient === 'vert' ? 'Вертикальная аркада' : 'Поверни телефон горизонтально ↻';
+    frame.src = g.url;
+    home.hidden = true;
+    player.hidden = false;
+    // replaceState, а не pushState: загрузка iframe сама добавляет записи в историю,
+    // а навигацию «назад» в Telegram ведёт нативная кнопка BackButton
+    safe(function () { history.replaceState({ game: g.id }, '', '#' + g.id); });
+    setBackButton(true);
+    requestFullscreen();
+    safe(function () { if (tg && tg.HapticFeedback && typeof tg.HapticFeedback.impactOccurred === 'function') tg.HapticFeedback.impactOccurred('light'); });
+  }
+
+  function closeGame() {
+    if (!current) return;
+    current = null;
+    frame.src = 'about:blank';
+    player.hidden = true;
+    home.hidden = false;
+    setBackButton(false);
+    exitFullscreen();
+    safe(function () { history.replaceState(null, '', location.pathname + location.search); });
+  }
+
+  document.getElementById('btnBack').addEventListener('click', function () { closeGame(); });
+
+  renderCards();
+
+  var startId = (location.hash || '').replace('#', '');
+  if (startId && findGame(startId)) openGame(startId);
+})();
+</script>
+</body>
+</html>

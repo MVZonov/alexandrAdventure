@@ -1,11 +1,16 @@
-name: Deploy Kukuruznik TMA to GitHub Pages
+name: Deploy Games TMA to GitHub Pages
 
 on:
   push:
     branches: [main]
     paths:
-      - games/kukuruznik/telegram.html
-      - .github/workflows/kukuruznik-tma.yml
+      - games/tma/**
+      - games/alexandrAdventure/index.html
+      - games/alexandrBrawl/index.html
+      - games/serdce-chukhoni/index.html
+      - games/kartochnaya-draka/index.html
+      - games/kukuruznik/index.html
+      - .github/workflows/tma.yml
   workflow_dispatch:
 
 permissions:
@@ -14,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages-kukuruznik-tma
+  group: pages-games-tma
   cancel-in-progress: true
 
 jobs:
@@ -26,10 +31,14 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build hub
+        run: node games/tma/build.js
       - name: Prepare site
-        run: |
-          mkdir -p _site
-          cp games/kukuruznik/telegram.html _site/index.html
+        run: node games/tma/prepare-site.js _site
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact

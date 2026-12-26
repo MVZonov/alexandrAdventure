@@ -167,7 +167,20 @@ alexandrAdventure/            # корень git-репозитория
 - рекорд, число полётов и настройка звука в `localStorage['kukuruznik-v1']`; процедурная музыка и SFX WebAudio, кнопка mute на всех экранах;
 - портретная раскладка: телефон 390×844 занимает весь экран, на десктопе (1280×720) игра показывается вертикальной лентой 446×720 по центру; в горизонтальной ориентации на телефоне — экран «Поверните телефон вертикально»; логическая ширина сцены 360 ед., высота и физика вычисляются из пропорций экрана.
 
-**Файлы и сборка:** `src/{data.js,audio.js,game.js,ui.js,style.css,index.template.html}`, `build.js`, `index.html` (517 790 Б), `telegram.html` (сборка для Telegram Mini App с `telegram-web-app.js`, +1,3 КБ; workflow `.github/workflows/kukuruznik-tma.yml` для GitHub Pages), `android/` (`com.alexandr.kukuruznik`, versionCode 3, versionName 1.2, label «Кукурузник», `screenOrientation="portrait"`), `kukuruznik.apk` (443 240 Б), `make_icon.py`, `assets/` (`img/sanya.png`, иконки, 8 скриншотов и `contact-sheet.jpg` в `assets/screenshots/`). Портрет скопирован из `kartochnaya-draka`, код и остальная графика — с нуля.
+**Файлы и сборка:** `src/{data.js,audio.js,game.js,ui.js,style.css,index.template.html}`, `build.js`, `index.html` (517 790 Б), `telegram.html` (одиночная сборка для Telegram Mini App с `telegram-web-app.js`, +1,3 КБ), `android/` (`com.alexandr.kukuruznik`, versionCode 3, versionName 1.2, label «Кукурузник», `screenOrientation="portrait"`), `kukuruznik.apk` (443 240 Б), `make_icon.py`, `assets/` (`img/sanya.png`, иконки, 8 скриншотов и `contact-sheet.jpg` в `assets/screenshots/`). Портрет скопирован из `kartochnaya-draka`, код и остальная графика — с нуля.
+
+## 6. Telegram Mini App — модуль `games/tma` (все пять игр, бот `Alexandr_adventure_bot`)
+
+**Что это.** Единый Telegram Mini App: на старте — страница выбора игры с пятью карточками («Пятница Александра», «Драка у Бирмага», «Сердце Чухони», «Полвторого», «Кукурузник»), выбранная игра открывается во встроенном `iframe`; возврат — кнопка «‹ Все игры» или нативная кнопка «Назад» Telegram. Один бот и один URL на все игры.
+
+**Что реализовано:**
+
+- хаб `games/tma/index.html` (один файл, 153 КБ): тёмно-синий фон с золотым заголовком «ВЫБЕРИ ИГРУ», карточки с иконками 128×128, жанром и описанием; колонка ≤ 640 px по центру;
+- Telegram WebApp: `ready()`, `expand()`, `disableVerticalSwipes()`, цвет шапки и фона `#0b1a2c`, `BackButton.show()/hide()` и `backButtonClicked`, `requestFullscreen()` при открытии игры и `exitFullscreen()` при возврате (Bot API 8.0+), виброотдача;
+- высота по `--tg-viewport-stable-height`; панель игры с кнопкой возврата, названием и подсказкой об ориентации;
+- deep link `#<id>` (например, `#kukuruznik`) открывает игру сразу; вне Telegram хаб работает в обычном браузере.
+
+**Файлы и сборка:** `games/tma/` (`src/index.template.html`, `icons/*.png`, `build.js`, `index.html`, `prepare-site.js`, `README.md`), workflow `.github/workflows/tma.yml` (Node 20: `node games/tma/build.js`, `node games/tma/prepare-site.js _site`, деплой на GitHub Pages). Адрес приложения: `https://mvzonov.github.io/alexandrAdventure/`; бот `Alexandr_adventure_bot` настраивается в @BotFather (`/newapp` с этим URL).
 
 ## Сборка и запуск
 
@@ -189,6 +202,7 @@ alexandrAdventure/            # корень git-репозитория
 - [`audit-narrative.md`](audit-narrative.md) — сюжет, герои, локации и правила тона для всех пяти игр.
 - [`gameplay-diversity.md`](gameplay-diversity.md) — инвентаризация механик и идеи разнообразия геймплея.
 - `games/alexandrAdventure/README.md`, `games/alexandrBrawl/README.md`, `games/serdce-chukhoni/README.md`, `games/kartochnaya-draka/README.md`, `games/kukuruznik/README.md` — паспорта модулей: состав, быстрый запуск и сборка.
+- [`games/tma/README.md`](games/tma/README.md) — единый Telegram Mini App: хаб выбора игры, бот `Alexandr_adventure_bot`, сборка и публикация на GitHub Pages.
 
 Промо- и трейлерные материалы первых трёх игр (карточки, афиши, скриншоты, тексты постов, ролики) были опубликованы и 16.12.2026 удалены из репозитория; у «Полвторого» промо-комплекта не было. Для «Кукурузника» 1.2 промо-комплект подготовлен в `games/kukuruznik/promo/` (10 карточек 1600×900, две афиши 1080×1350 и 1920×1080, `raw/` и `telegram-post.txt`) и в git не коммитится — генератор `games/kukuruznik/make_promo.py`.
 

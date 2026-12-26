@@ -66,19 +66,9 @@ APK появится в корне модуля как `kukuruznik.apk` (плю�
 
 ## Telegram Mini App
 
-`telegram.html` — тот же «Кукурузник» для запуска внутри Telegram (Mini App). В отличие от офлайн-`index.html`, он подключает `https://telegram.org/js/telegram-web-app.js` и при старте вызывает `ready()`, `expand()`, `disableVerticalSwipes()` (чтобы свайп вниз не закрывал игру во время полёта), задаёт цвет шапки и фона, а по первому нажатию «ВЗЛЁТ» запрашивает полноэкранный режим (Bot API 8.0+). Высота берётся из CSS-переменной `--tg-viewport-stable-height`. Если SDK недоступен, игра просто работает как обычно.
+Единый Telegram Mini App всех пяти игр серии — в модуле [`../tma`](../tma/README.md): бот **Alexandr_adventure_bot**, на старте выбор игры, «Кукурузник» открывается внутри него как `games/kukuruznik/index.html`. Публикация — `.github/workflows/tma.yml` на GitHub Pages (`https://mvzonov.github.io/alexandrAdventure/`).
 
-**Публикация (GitHub Pages):**
-
-1. В настройках репозитория: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
-2. Закоммитить `telegram.html` и `.github/workflows/kukuruznik-tma.yml` в ветку `main` (workflow также запускается вручную через Actions → Deploy Kukuruznik TMA → Run workflow).
-3. Workflow скопирует `games/kukuruznik/telegram.html` в `_site/index.html` и задеплоит; адрес будет `https://<имя-пользователя>.github.io/alexandrAdventure/`.
-
-**Бот в @BotFather:**
-
-1. `/newbot` — создать бота (имя и username).
-2. `/newapp` — выбрать бота, указать название «Кукурузник», описание, иконку 640×360 и URL из шага 3.
-3. Открыть `t.me/<username_бота>/<имя_приложения>` — Mini App готов.
+`telegram.html` — отдельная одиночная сборка того же «Кукурузника» для Telegram (если нужен бот только под эту игру): подключает `https://telegram.org/js/telegram-web-app.js` и при старте вызывает `ready()`, `expand()`, `disableVerticalSwipes()`, задаёт цвет шапки и фона, а по первому нажатию «ВЗЛЁТ» запрашивает полноэкранный режим (Bot API 8.0+); высота берётся из `--tg-viewport-stable-height`. Если SDK недоступен, игра просто работает как обычно. Собирается тем же `node build.js`.
 
 ## Проверено
 
