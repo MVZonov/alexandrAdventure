@@ -36,8 +36,11 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   --sw: 390px;
   --sh: 844px;
   /* iPhone: зона с камерой (safe-area) или интерфейс Telegram — что больше.
-     Не сумма: сумма уводила HUD слишком низко в игру. */
+     Для центральных очков (не суммируем, иначе слишком низко). */
   --safe-top: max(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)), var(--tg-content-safe-area-inset-top, 0px));
+  /* Для угловых элементов (рекорд слева, пауза/звук справа): полная высота
+     зоны камеры + кнопок Telegram (Back слева и меню справа), чтобы не перекрывались. */
+  --tg-ui-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
   position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(100vw, 62vh);
   width: min(100vw, 62dvh);
@@ -75,7 +78,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 
 /* ---------- HUD ---------- */
 #hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
-.hud-left { position: absolute; left: calc(var(--sw) * 0.035); top: calc(var(--sh) * 0.018 + var(--safe-top)); }
+.hud-left { position: absolute; left: calc(var(--sw) * 0.035); top: calc(var(--sh) * 0.018 + var(--tg-ui-top)); }
 .hud-chip {
   font-size: clamp(9px, calc(var(--sw) * 0.031), 14px); font-weight: 900; letter-spacing: .07em;
   color: #fff2c2; background: rgba(10, 30, 46, .55); border: 1px solid var(--line);
@@ -100,7 +103,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 .hud-item { display: inline-flex; align-items: center; gap: 4px; }
 .hud-item svg { width: clamp(15px, calc(var(--sw) * 0.047), 22px); height: clamp(15px, calc(var(--sw) * 0.047), 22px); display: block; }
 #topBtns {
-  position: absolute; top: calc(var(--sh) * 0.018 + var(--safe-top)); right: calc(var(--sw) * 0.035);
+  position: absolute; top: calc(var(--sh) * 0.018 + var(--tg-ui-top)); right: calc(var(--sw) * 0.035);
   z-index: 50; display: flex; gap: 8px;
 }
 
