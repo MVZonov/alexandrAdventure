@@ -61,7 +61,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 .icon-btn.off { color: #ff7ea0; border-color: #ff7ea0; }
 
 /* ---------- START ---------- */
-#screenStart { display: flex; align-items: center; justify-content: center; }
+#screenStart { display: flex; align-items: center; justify-content: center; overflow-y: auto; overflow-x: hidden; }
 .start-bg {
   position: absolute; inset: 0; background: #140a26 center/cover no-repeat;
   background-image: radial-gradient(700px 500px at 20% 20%, rgba(160,90,255,.45), transparent 60%),
@@ -74,7 +74,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 }
 .start-card {
   position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: clamp(4px, 1.2vh, 10px);
-  text-align: center; padding: clamp(10px, 2vh, 22px) clamp(14px, 3vw, 36px); max-width: 1040px;
+  text-align: center; padding: clamp(10px, 2vh, 22px) clamp(14px, 3vw, 36px); max-width: 1040px; margin: auto;
 }
 .start-badge {
   display: inline-flex; align-items: center; gap: 8px; font-size: clamp(10px, 1.6vh, 14px); font-weight: 900; letter-spacing: .18em;
@@ -375,6 +375,37 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 @media (max-width: 760px) {
   .b-act { display: none; }
   .b-arena { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr) minmax(0, 1fr); }
+}
+/* Очень низкий экран (Android в шапке Telegram) */
+@media (max-height: 300px) {
+  .start-card { gap: 3px; padding: 6px 10px; }
+  .start-badge { font-size: 9px; padding: 3px 10px; }
+  .game-title { font-size: clamp(34px, 13vh, 52px); }
+  .start-sub { font-size: 11px; }
+  .start-desc { font-size: 10px; line-height: 1.24; max-width: 720px; }
+  .start-face { width: 42px; height: 50px; border-radius: 10px; }
+  .start-actions { margin-top: 1px; gap: 8px; }
+  .btn-primary, .btn-ghost { padding: 6px 18px; font-size: 12px; }
+  .start-meta { font-size: 9px; }
+  .story-clock { top: 4px; }
+  .story-kicker { top: 32px; }
+  .story-art { top: 52px; bottom: 108px; }
+  .story-box { margin-bottom: 4px; padding: 6px 10px; gap: 4px; }
+  .story-text { font-size: 11px; line-height: 1.25; }
+  .b-top { padding: 3px 8px; }
+  .b-arena { top: 34px; bottom: 96px; gap: 4px; }
+  .b-portrait { width: 40px; height: 40px; border-radius: 12px; }
+  .b-name { font-size: 11px; }
+  .b-hangover { display: none; }
+  .bar { height: 16px; }
+  .b-bottom { height: 92px; }
+  .card { height: 92px; flex-basis: clamp(76px, 11vw, 96px); padding-top: 12px; }
+  .c-desc { display: none; }
+  .energy { width: 42px; height: 42px; margin-bottom: 4px; }
+  .energy b { font-size: 15px; }
+  .btn-end { padding: 6px 9px; font-size: 9.5px; margin-bottom: 4px; }
+  .draw-info { display: none; }
+  .b-log { height: 34px; }
 }
 </style>
 </head>
@@ -717,8 +748,27 @@ const Snd = (function () {
   const BASS = [0, 0, 3, 3, 5, 5, 3, 0, -2, -2, 3, 3, 5, 5, 7, 5];
   const BEAT_LEN = 0.21;
 
+  let pinged = false;
+
+  // iOS: 'ambient' глушит переключатель «без звука», 'playback' играет и с ним.
+  function applySession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+
+  // iOS/WKWebView умеет состояние 'interrupted' — будим при любом != running.
+  function kick() {
+    if (!ctx) return;
+    const st = ctx.state;
+    if (st === 'running' || st === 'closed') return;
+    try {
+      const p = ctx.resume();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function ensure() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); return; }
+    applySession();
+    if (ctx) { kick(); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -730,7 +780,38 @@ const Snd = (function () {
       musicGain.gain.value = musicOn ? BASE_MUSIC_GAIN : 0;
       musicGain.connect(master);
     } catch (e) { ctx = null; }
+    kick();
   }
+
+  function pingSilent() {
+    if (!ctx) return;
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+
+  // Контекст в iOS создаётся/просыпается только внутри жеста.
+  function unlock() {
+    ensure();
+    if (ctx && !pinged) { pinged = true; pingSilent(); }
+  }
+  // Без жеста только будим уже созданный контекст.
+  function wake() {
+    applySession();
+    if (ctx) kick();
+  }
+  (function bindUnlock() {
+    if (typeof window === 'undefined') return;
+    const events = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'];
+    for (let i = 0; i < events.length; i++) window.addEventListener(events[i], unlock, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+  })();
 
   function tone(freq, dur, type, vol, dest, slide) {
     if (!ctx) return;

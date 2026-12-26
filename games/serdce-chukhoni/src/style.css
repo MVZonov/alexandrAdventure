@@ -59,7 +59,7 @@ body[data-screen="screenStart"] #hudChapter { visibility: hidden; }
 .screen { position: absolute; inset: 0; overflow: hidden; }
 
 /* ---------- START ---------- */
-#screenStart { display: flex; align-items: center; justify-content: center; }
+#screenStart { display: flex; align-items: center; justify-content: center; overflow-y: auto; overflow-x: hidden; }
 .start-bg {
   position: absolute; inset: 0; background: url("__BG_BIRMAG__") center / cover no-repeat;
   transform: scale(1.06); filter: blur(2.5px) saturate(1.06) brightness(.92);
@@ -72,7 +72,7 @@ body[data-screen="screenStart"] #hudChapter { visibility: hidden; }
 .start-card {
   position: relative; z-index: 2; width: min(88vw, 820px); text-align: center;
   display: flex; flex-direction: column; align-items: center;
-  gap: clamp(6px, 1.5vh, 14px);
+  gap: clamp(6px, 1.5vh, 14px); margin: auto;
   padding: var(--hudh) clamp(8px, 2vw, 24px) clamp(10px, 2.4vh, 26px);
 }
 .start-badge {
@@ -438,4 +438,28 @@ body[data-screen="screenStart"] #hudChapter { visibility: hidden; }
   .comic-next { padding: 6px 14px; bottom: 6px; }
   .mg-head { padding-top: calc(var(--hudh) - 2px); }
   .final-card { gap: 4px; }
+}
+/* Очень низкий экран (Android в шапке Telegram) */
+@media (max-height: 300px) {
+  .start-card { gap: 3px; padding: var(--hudh) 8px 4px; }
+  .game-title { font-size: clamp(26px, 10vh, 44px); }
+  .start-desc { font-size: 10.5px; line-height: 1.25; }
+  .start-face img { height: clamp(46px, 15vh, 64px); }
+  .btn-primary, .btn-ghost { padding: 7px 18px; font-size: 13px; }
+  .comic-badge { font-size: 9px; padding: 2px 8px; }
+  .comic-bubble { bottom: 36px; padding: 5px 9px; font-size: clamp(11px, 2.2vh, 15px); }
+  .comic-narr { bottom: 36px; padding: 5px 10px; }
+  .comic-next { padding: 5px 12px; bottom: 4px; font-size: 12px; }
+  .mg-head { padding-top: calc(var(--hudh) - 6px); }
+  .mg-title { font-size: 14px; }
+  .mg-hint { font-size: 10px; }
+  .weld-heart { height: clamp(70px, 26vh, 110px); }
+  .weld-bar { height: 24px; }
+  .weld-btn { padding: 7px 26px; font-size: 13px; }
+  .run-btn { padding: 6px 12px; font-size: 11px; }
+  .mg-card { padding: 10px 14px; }
+  .final-card { gap: 3px; padding: 4px 10px; }
+  .final-title { font-size: clamp(20px, 9vh, 34px); }
+  .final-face img { height: clamp(34px, 10vh, 52px); }
+  .final-text { font-size: 10.5px; line-height: 1.25; }
 }

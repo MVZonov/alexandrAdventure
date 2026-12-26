@@ -14,6 +14,11 @@
   --text: #fff8e6;
   --muted: #9fb6cc;
   --body: #c9dbec;
+  /* Безопасные зоны: вырез экрана + интерфейс Telegram (в fullscreen) */
+  --sa-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
+  --sa-bottom: calc(var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)) + var(--tg-content-safe-area-inset-bottom, 0px));
+  --sa-left: calc(var(--tg-safe-area-inset-left, env(safe-area-inset-left, 0px)) + var(--tg-content-safe-area-inset-left, 0px));
+  --sa-right: calc(var(--tg-safe-area-inset-right, env(safe-area-inset-right, 0px)) + var(--tg-content-safe-area-inset-right, 0px));
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -25,7 +30,7 @@ html, body {
   overscroll-behavior: none;
 }
 body {
-  height: var(--tg-viewport-stable-height, 100%);
+  height: var(--tg-viewport-stable-height, 100dvh);
   overflow: hidden;
   background: radial-gradient(1200px 800px at 50% 0%, #17334f 0%, #0b1a2c 55%, #060e18 100%);
 }
@@ -33,7 +38,7 @@ body {
 /* ---------- Выбор игры ---------- */
 #home {
   height: 100%; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: calc(16px + var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))) 16px calc(22px + var(--tg-safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  padding: calc(16px + var(--sa-top)) calc(16px + var(--sa-right)) calc(22px + var(--sa-bottom)) calc(16px + var(--sa-left));
   display: flex; flex-direction: column; align-items: center;
 }
 .home-wrap { width: 100%; max-width: 640px; }
@@ -90,9 +95,11 @@ body {
 #player { height: 100%; display: flex; flex-direction: column; }
 #playerBar {
   flex: 0 0 auto; display: flex; align-items: center; gap: 10px;
-  padding: calc(6px + var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px))) 10px 6px;
+  padding: calc(6px + var(--sa-top)) calc(10px + var(--sa-right)) 6px calc(10px + var(--sa-left));
   background: #0b1a2c; border-bottom: 1px solid rgba(255, 224, 120, .25);
 }
+/* В Telegram панель не нужна: назад — нативной кнопкой BackButton, игра занимает весь экран */
+body.in-tg #playerBar { display: none; }
 #btnBack {
   flex: 0 0 auto; border: 1px solid var(--line); border-radius: 12px;
   background: rgba(10, 30, 46, .82); color: #fff4d6;
@@ -136,6 +143,11 @@ body {
 
   var GAMES = [
     {
+      id: 'kukuruznik', title: 'Кукурузник', genre: 'Аркада-полёт', orient: 'vert',
+      desc: 'Санёк летит в BeerMug на пивном кукурузнике «Пиволёт»: колонны, просветы, пиво, чипсы, орешки и медали.',
+      url: 'games/kukuruznik/index.html', icon: '__ICON_KUKURUZNIK__'
+    },
+    {
       id: 'friday', title: 'Пятница Александра', genre: 'Платформер', orient: 'horiz',
       desc: 'Санёк-сварщик идёт через четыре пятницы к BeerMug: турникмены, гламурные дивы, алкаши, погоня Вити и Кремль.',
       url: 'games/friday/index.html', icon: '__ICON_FRIDAY__'
@@ -154,11 +166,6 @@ body {
       id: 'polvtorogo', title: 'Полвторого', genre: 'Карточный рогалик', orient: 'horiz',
       desc: 'Семь выпусков шоу, похмельный бит 0–10, тридцать карт и финальный бой — найди Чухонь и вернись из телевизора.',
       url: 'games/polvtorogo/index.html', icon: '__ICON_POLVTOROGO__'
-    },
-    {
-      id: 'kukuruznik', title: 'Кукурузник', genre: 'Аркада-полёт', orient: 'vert',
-      desc: 'Санёк летит в BeerMug на пивном кукурузнике «Пиволёт»: колонны, просветы, пиво, чипсы, орешки и медали.',
-      url: 'games/kukuruznik/index.html', icon: '__ICON_KUKURUZNIK__'
     }
   ];
 
@@ -171,6 +178,10 @@ body {
   var current = null;
 
   var tg = window.Telegram && window.Telegram.WebApp;
+  // В Telegram (iOS/Android/Desktop/Web) панель с кнопкой «Все игры» не нужна:
+  // назад — нативная кнопка BackButton, а игра получает всю высоту экрана.
+  var inTg = !!(tg && ((tg.platform && tg.platform !== 'unknown') || tg.initData));
+  if (inTg) document.body.classList.add('in-tg');
 
   function safe(fn) { try { fn(); } catch (e) {} }
 
@@ -230,6 +241,9 @@ body {
     current = g;
     playerTitle.textContent = g.title;
     playerHint.textContent = g.orient === 'vert' ? 'Вертикальная аркада' : 'Поверни телефон горизонтально ↻';
+    // Тот же жест, что открыл игру: заранее разрешаем Web Audio играть
+    // даже с выключенным переключателем звука на iPhone.
+    safe(function () { if (window.navigator && navigator.audioSession) navigator.audioSession.type = 'playback'; });
     frame.src = g.url;
     home.hidden = true;
     player.hidden = false;

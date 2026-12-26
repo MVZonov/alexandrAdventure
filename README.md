@@ -1,8 +1,8 @@
 # Игры про Санька и Бирмаг
 
-Документация серии игр про Санька, Руслана, Чухонь и BeerMug. Актуально на **25 декабря 2026 года**.
+Документация серии игр про Санька, Руслана, Чухонь и BeerMug. Актуально на **26 декабря 2026 года**.
 
-Все пять игр серии живут в одном репозитории (`MVZonov/alexandrAdventure`) как изолированные модули в папке `games/`:
+Все пять игр серии живут в одном репозитории (`MVZonov/alexandrAdventure`) как изолированные модули в папке `games/` и публикуются одним Telegram Mini App (бот `Alexandr_adventure_bot`, https://mvzonov.github.io/alexandrAdventure/). **С 26.12.2026 концепция изменена: APK для Android больше не собираются — серия распространяется только как Telegram Mini App** (кроссплатформенно, без установки; старые APK-файлы остаются в модулях архивом):
 
 - `games/alexandrAdventure` — **«Пятница Александра»** (основной модуль, платформер, версия 1.36);
 - `games/alexandrBrawl` — **«Драка у Бирмага»** (файтинг, версия 1.6);
@@ -12,13 +12,15 @@
 
 ## Игры серии
 
-| Игра | Модуль | Жанр | Актуальная версия | APK | versionCode | Размер APK |
-|---|---|---|---|---|---|---|
-| **Пятница Александра** | `games/alexandrAdventure` | 2D-платформер | **1.36** | `alexandr-friday.apk` | 43 | 3 957 608 Б |
-| **Драка у Бирмага** | `games/alexandrBrawl` | файтинг 1 на 1 | **1.6** | `alexandr-brawl.apk` | 7 | 3 748 712 Б |
-| **Сердце Чухони** | `games/serdce-chukhoni` | комиксы + 5 мини-игр | **1.3** | `serdce-chukhoni.apk` | 4 | 4 191 080 Б |
-| **Полвторого** | `games/kartochnaya-draka` | карточный рогалик | **1.0** | `kartochnaya-draka.apk` | 1 | 3 064 680 Б |
-| **Кукурузник** | `games/kukuruznik` | аркада-полёт (Splashy Fish) | **1.2** | `kukuruznik.apk` | 3 | 443 240 Б |
+| Игра | Модуль | Жанр | Версия | Запуск в Mini App |
+|---|---|---|---|---|
+| **Кукурузник** | `games/kukuruznik` | аркада-полёт (Splashy Fish) | **1.2** | `games/kukuruznik/index.html` |
+| **Пятница Александра** | `games/alexandrAdventure` | 2D-платформер | **1.36** | `games/friday/index.html` |
+| **Драка у Бирмага** | `games/alexandrBrawl` | файтинг 1 на 1 | **1.6** | `games/brawl/index.html` |
+| **Сердце Чухони** | `games/serdce-chukhoni` | комиксы + 5 мини-игр | **1.3** | `games/chukhonya/index.html` |
+| **Полвторого** | `games/kartochnaya-draka` | карточный рогалик | **1.0** | `games/polvtorogo/index.html` |
+
+Старые APK (`alexandr-friday.apk`, `alexandr-brawl.apk`, `serdce-chukhoni.apk`, `kartochnaya-draka.apk`, `kukuruznik.apk`) — архив прошлых релизов; сборка APK больше не ведётся, скрипты `android/build-apk.ps1` сохранены для истории.
 
 ## Структура репозитория и принципы многомодульности
 
@@ -40,21 +42,21 @@ alexandrAdventure/            # корень git-репозитория
 
 Принципы, по которым устроен монорепозиторий:
 
-1. **Один модуль — одна игра — одна папка `games/<имя>/`.** У модуля есть собственные исходники, ассеты, `README.md`, `index.html`, `android/`, APK, номер версии и package name.
+1. **Один модуль — одна игра — одна папка `games/<имя>/`.** У модуля есть собственные исходники, ассеты, `README.md`, `index.html`, номер версии (а также архивные `android/` и APK прошлых релизов).
 2. **Полная изоляция кода.** Модули не импортируют JS/CSS/ассеты и не вызывают скрипты друг друга; все пути внутри модуля относительны (`__dirname` в Node, `$PSScriptRoot` в PowerShell, `os.path.dirname(__file__)` в Python). Сломать или удалить один модуль — не значит сломать остальные.
 3. **Корень — только для документации и общих правил.** В корне лежат `README.md`, тематические `*.md`, `.gitignore` и папка `games/`. Если появится действительно общий код, его выносят в отдельный `shared/` с явной версией, а не в чужой модуль.
-4. **Независимые сборка и релиз.** `node build.js` и `android/build-apk.ps1` запускаются внутри папки конкретного модуля; versionCode каждого модуля ведётся отдельно; APK и финальные материалы лежат в своём модуле.
+4. **Независимые сборка и релиз.** `node build.js` запускается внутри папки конкретного модуля; общий хаб Mini App собирается `node games/tma/build.js` и `node games/tma/prepare-site.js _site` и публикуется workflow `.github/workflows/tma.yml` на GitHub Pages. APK больше не собираются.
 5. **Общие соглашения, а не общий код.** Единые имена героев, стиль промо, формат `index.html` и правила контента описаны в корневых md-файлах; каждый модуль следует им добровольно.
-6. **Чистота репозитория.** Генерируемые и локальные файлы (`android/build/`, `android/keystore/`, `__pycache__`, `*.tmp`, транскрипты) исключены общим `.gitignore`; в git попадают исходники, ассеты, готовые HTML и APK. Промо- и трейлерные материалы после публикации удалены из репозитория (16.12.2026).
+6. **Чистота репозитория.** Генерируемые и локальные файлы (`android/build/`, `android/keystore/`, `__pycache__`, `*.tmp`, транскрипты) исключены общим `.gitignore`; в git попадают исходники, ассеты и готовые HTML (APK-файлы — архив прошлых релизов). Промо- и трейлерные материалы после публикации удалены из репозитория (16.12.2026).
 
 ## 1. Пятница Александра — модуль `games/alexandrAdventure` (1.36)
 
 Все пять игр:
 
 - офлайн, без интернета, рекламы, донатов и сбора данных;
-- собраны как один HTML-файл с встроенными ассетами и упакованы в Android-APK через WebView;
+- собраны как один HTML-файл с встроенными ассетами и открываются внутри единого Telegram Mini App (хаб `games/tma` + `iframe`); APK-файлы в модулях — архив прежней концепции, больше не собираются и не обновляются;
 - используют реальные фото и портреты друзей (вырезанные и встроенные в base64) и юмор про пятничный вечер в Нижнем Новгороде;
-- подписаны debug-ключами `CN=Android Debug`: «Пятница Александра» — ключом с SHA-256 `8a003dc1…`, «Драка у Бирмага» и «Сердце Чухони» — общим ключом с SHA-256 `7a0597ec…`, «Полвторого» — собственным ключом с SHA-256 `355fe439…`, «Кукурузник» — собственным ключом с SHA-256 `c681137d…`; внутри каждой игры новые версии ставятся поверх старых.
+- в Telegram на iPhone и Android звук разблокируется по жесту и играет даже при включённом переключателе «без звука» (Web Audio `audioSession.type = 'playback'`), а вёрстка рассчитана на короткие экраны с учётом безопасных зон и шапки Telegram.
 
 ## 1. Пятница Александра — 1.36
 
@@ -171,13 +173,15 @@ alexandrAdventure/            # корень git-репозитория
 
 ## 6. Telegram Mini App — модуль `games/tma` (все пять игр, бот `Alexandr_adventure_bot`)
 
-**Что это.** Единый Telegram Mini App: на старте — страница выбора игры с пятью карточками («Пятница Александра», «Драка у Бирмага», «Сердце Чухони», «Полвторого», «Кукурузник»), выбранная игра открывается во встроенном `iframe`; возврат — кнопка «‹ Все игры» или нативная кнопка «Назад» Telegram. Один бот и один URL на все игры.
+**Что это.** Единый Telegram Mini App и единственный способ распространения серии с 26.12.2026: на старте — страница выбора игры с пятью карточками в порядке **«Кукурузник», «Пятница Александра», «Драка у Бирмага», «Сердце Чухони», «Полвторого»**, выбранная игра открывается во встроенном `iframe`. В Telegram панель с кнопкой «‹ Все игры» скрыта (она перекрывалась нативной кнопкой) — игра занимает весь экран, возврат выполняется кнопкой «Назад» Telegram (`BackButton`). Вне Telegram (обычный браузер) остаётся панель с кнопкой «‹ Все игры», названием и подсказкой об ориентации. Один бот и один URL на все игры.
 
 **Что реализовано:**
 
-- хаб `games/tma/index.html` (один файл, 153 КБ): тёмно-синий фон с золотым заголовком «ВЫБЕРИ ИГРУ», карточки с иконками 128×128, жанром и описанием; колонка ≤ 640 px по центру;
-- Telegram WebApp: `ready()`, `expand()`, `disableVerticalSwipes()`, цвет шапки и фона `#0b1a2c`, `BackButton.show()/hide()` и `backButtonClicked`, `requestFullscreen()` при открытии игры и `exitFullscreen()` при возврате (Bot API 8.0+), виброотдача;
-- высота по `--tg-viewport-stable-height`; панель игры с кнопкой возврата, названием и подсказкой об ориентации;
+- хаб `games/tma/index.html` (один файл, ~155 КБ): тёмно-синий фон с золотым заголовком «ВЫБЕРИ ИГРУ», карточки с иконками 128×128, жанром и описанием; колонка ≤ 640 px по центру;
+- Telegram WebApp: `ready()`, `expand()`, `disableVerticalSwipes()`, цвет шапки и фона `#0b1a2c`, `BackButton.show()/hide()` и `backButtonClicked`, `requestFullscreen()` при открытии игры и `exitFullscreen()` при возврате (Bot API 8.0+), виброотдача; класс `in-tg` при запуске внутри Telegram (`platform !== 'unknown'` или есть `initData`);
+- безопасные зоны: `--sa-top/bottom/left/right` суммируют `--tg-safe-area-inset-*` и `--tg-content-safe-area-inset-*` (с fallback на `env(safe-area-inset-*)`); высота окна по `--tg-viewport-stable-height` (fallback `100dvh`);
+- звук на iOS: хаб при клике по карточке выставляет `navigator.audioSession.type = 'playback'`, каждая игра дополнительно разблокирует `AudioContext` по первому жесту (capture-фаза, беззвучный буфер) и будит его из `suspended`/`interrupted` — поэтому звук есть во всех играх даже с включённым переключателем «без звука» на iPhone; в «Кукурузнике» касания обрабатываются через Touch Events (Pointer Events оставлены для мыши/пера);
+- адаптивная вёрстка: стартовые/сюжетные экраны 4 горизонтальных игр прокручиваются при нехватке высоты, добавлены компактные правила для экранов ≤300 px, кнопки «Пятницы Александра» увеличены (82–112 px, прыжок 100–132 px); проверено на 844×300, 800×340, 700×260, 720×250 без кнопок за экраном;
 - deep link `#<id>` (например, `#kukuruznik`) открывает игру сразу; вне Telegram хаб работает в обычном браузере.
 
 **Файлы и сборка:** `games/tma/` (`src/index.template.html`, `icons/*.png`, `build.js`, `index.html`, `prepare-site.js`, `README.md`), workflow `.github/workflows/tma.yml` (Node 20: `node games/tma/build.js`, `node games/tma/prepare-site.js _site`, деплой на GitHub Pages). Адрес приложения: `https://mvzonov.github.io/alexandrAdventure/`; бот `Alexandr_adventure_bot` настраивается в @BotFather (`/newapp` с этим URL).
@@ -186,13 +190,11 @@ alexandrAdventure/            # корень git-репозитория
 
 Все команды выполняются внутри папки нужного модуля `games/<модуль>/` — модули не зависят друг от друга.
 
-- **Браузер:** открыть `index.html` нужного модуля (`games/alexandrAdventure/index.html`, `games/alexandrBrawl/index.html`, `games/serdce-chukhoni/index.html`, `games/kartochnaya-draka/index.html` или `games/kukuruznik/index.html`) — игра работает офлайн, без сервера.
-- **«Драка у Бирмага»:** после правок в `src/` выполнить `node build.js`, скопировать `index.html` в `android\assets\index.html`, затем `cd android; .\build-apk.ps1`.
-- **«Сердце Чухони»:** после правок в `src/` выполнить `node build.js`, скопировать `index.html` в `android\assets\index.html`, затем `cd android; .\build-apk.ps1`.
-- **«Полвторого»:** после правок в `src/` выполнить `node build.js`, скопировать `index.html` в `android\assets\index.html`, затем `cd android; .\build-apk.ps1`. `make_icon.py` пересоздаёт иконку в `assets/icons/` и `android/res/mipmap-*/`.
-- **«Кукурузник»:** после правок в `src/` выполнить `node build.js`, скопировать `index.html` в `android\assets\index.html`, затем `cd android; .\build-apk.ps1`. `make_icon.py` пересоздаёт иконку в `assets/icons/` и `android/res/mipmap-*/`.
-- **«Пятница Александра»:** `index.html` редактируется напрямую (или берётся архивная сборка), копируется в `android\assets\index.html`, затем `cd android; .\build-apk.ps1`.
-- **APK:** в каждом модуле своя папка `android/` со скриптом `build-apk.ps1` (нужны Android SDK build-tools 35.0.0, platform android-35, JDK 22 / `javac`, `jar`, `d8`, `zipalign`, `apksigner`). Скрипт сам увеличивает versionCode, подписывает APK debug-keystore и печатает сертификат. Папки `android/build` и `android/keystore` создаются локально и игнорируются git.
+- **Telegram Mini App (основной способ):** открыть бота `Alexandr_adventure_bot` или https://mvzonov.github.io/alexandrAdventure/ . Пересборка хаба и публикация — из корня репозитория: `node games/tma/build.js`, затем `node games/tma/prepare-site.js _site`; workflow `.github/workflows/tma.yml` деплоит `_site` на GitHub Pages при пуше в `main`.
+- **Браузер (локально):** открыть `index.html` нужного модуля (`games/alexandrAdventure/index.html`, `games/alexandrBrawl/index.html`, `games/serdce-chukhoni/index.html`, `games/kartochnaya-draka/index.html` или `games/kukuruznik/index.html`) — игра работает офлайн, без сервера.
+- **«Драка у Бирмага», «Сердце Чухони», «Полвторого», «Кукурузник»:** после правок в `src/` выполнить `node build.js` в папке модуля (у «Кукурузника» собираются `index.html` и `telegram.html`). `make_icon.py` пересоздаёт иконки в `assets/` / `games/tma/icons/` (где применимо).
+- **«Пятница Александра»:** `index.html` редактируется напрямую (или берётся архивная сборка).
+- **APK:** больше не собираются (концепция изменена 26.12.2026 на Telegram Mini App). Папки `android/` и старые `.apk` в модулях — архив прошлых релизов.
 
 ## Документация репозитория
 

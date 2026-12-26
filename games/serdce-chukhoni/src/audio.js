@@ -10,7 +10,26 @@ const Snd = (() => {
   const BASE_MUSIC_GAIN = 0.26;
   const BPM = 100, STEP = 60 / BPM / 2;
 
+  let pinged = false;
+
+  // iOS: 'ambient' глушит переключатель «без звука», 'playback' играет и с ним.
+  function applySession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+
+  // iOS/WKWebView умеет состояние 'interrupted' — будим при любом != running.
+  function kick(c) {
+    if (!c) return;
+    const st = c.state;
+    if (st === 'running' || st === 'closed') return;
+    try {
+      const p = c.resume();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function ensure() {
+    applySession();
     if (!ctx) {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return null;
@@ -21,9 +40,39 @@ const Snd = (() => {
         sfxGain = ctx.createGain(); sfxGain.gain.value = 0.85; sfxGain.connect(master);
       } catch (e) { ctx = null; return null; }
     }
-    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) {} }
+    kick(ctx);
     return ctx;
   }
+
+  function pingSilent() {
+    if (!ctx) return;
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+
+  // Контекст в iOS создаётся/просыпается только внутри жеста.
+  function unlock() {
+    ensure();
+    if (ctx && !pinged) { pinged = true; pingSilent(); }
+  }
+  // Без жеста только будим уже созданный контекст.
+  function wake() {
+    applySession();
+    if (ctx) kick(ctx);
+  }
+  (function bindUnlock() {
+    if (typeof window === 'undefined') return;
+    const events = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'];
+    for (let i = 0; i < events.length; i++) window.addEventListener(events[i], unlock, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+  })();
 
   function setMuted(m) {
     muted = !!m;

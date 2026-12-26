@@ -21,6 +21,7 @@
 
   const keysDown = {};
   const pointers = new Set();
+  let touchId = null;
   const hudCache = { score: -1, best: -1, beer: -1, nuts: -1, chips: -1 };
 
   function updateMuteBtn() {
@@ -62,6 +63,7 @@
     $('hud').classList.remove('hidden');
     $('btnPause').classList.remove('hidden');
     pointers.clear();
+    touchId = null;
     for (const k in keysDown) keysDown[k] = false;
     Game.startRun();
     updateHud(true);
@@ -95,6 +97,7 @@
     Snd.stopMusic();
     updateStartMeta();
     pointers.clear();
+    touchId = null;
     for (const k in keysDown) keysDown[k] = false;
   }
 
@@ -158,16 +161,52 @@
     save();
   }
 
+  function isButtonTarget(e) {
+    return !!(e.target && e.target.closest && e.target.closest('button'));
+  }
+
+  // Мышь и перо — через Pointer Events; касания — через Touch Events,
+  // потому что в iOS-iframe мини-приложения Pointer Events для touch ненадёжны.
   function onPointerDown(e) {
+    if (e.pointerType === 'touch') return;
     if (Game.S.state !== 'playing') return;
-    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (isButtonTarget(e)) return;
     if (e.pointerType === 'mouse' && e.button > 0) return;
     pointers.add(e.pointerId);
     Game.press();
   }
   function onPointerUp(e) {
+    if (e.pointerType === 'touch') return;
     pointers.delete(e.pointerId);
     if (pointers.size === 0) Game.release();
+  }
+
+  function findTouch(list, id) {
+    for (let i = 0; list && i < list.length; i++) {
+      if (list[i].identifier === id) return list[i];
+    }
+    return null;
+  }
+  function onTouchStart(e) {
+    if (Game.S.state !== 'playing') return;
+    if (isButtonTarget(e)) return;
+    if (touchId !== null) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    touchId = t.identifier;
+    if (e.cancelable) e.preventDefault();
+    Game.press();
+  }
+  function onTouchMove(e) {
+    if (touchId === null) return;
+    if (e.cancelable) e.preventDefault();
+  }
+  function onTouchEnd(e) {
+    if (touchId === null) return;
+    if (!findTouch(e.changedTouches, touchId)) return;
+    touchId = null;
+    Game.release();
+    if (e.cancelable) e.preventDefault();
   }
 
   function isTypingTarget(e) {
@@ -195,7 +234,11 @@
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
-    window.addEventListener('blur', function () { pointers.clear(); Game.release(); });
+    window.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: false });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    window.addEventListener('blur', function () { pointers.clear(); touchId = null; Game.release(); });
 
     window.addEventListener('keydown', function (e) {
       if (isTypingTarget(e)) return;

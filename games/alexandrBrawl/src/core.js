@@ -69,12 +69,42 @@ function ladderStory(o,heroKey){
 const ROUND_TIME=60;
 const PIPS=['○○','●○','●●'];
 
-let audio=null,muted=false;
+let audio=null,muted=false,audioPinged=false;
+// iOS: 'ambient' глушит переключатель «без звука», 'playback' играет и с ним.
+function applyAudioSession(){
+  try{if(window.navigator&&navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+}
+// iOS/WKWebView умеет состояние 'interrupted' — будим при любом != running.
+function kickAudio(){
+  if(!audio)return;
+  const st=audio.state;
+  if(st==='running'||st==='closed')return;
+  try{const p=audio.resume();if(p&&p.catch)p.catch(()=>{});}catch(e){}
+}
 function ensureAudio(){
+  applyAudioSession();
   if(!audio){try{audio=new (window.AudioContext||window.webkitAudioContext)();}catch(e){audio=null;}}
-  if(audio&&audio.state==='suspended'){audio.resume().catch(()=>{});}
+  kickAudio();
   if(audio&&musicName&&!musicTimer)beginMusicLoop();
 }
+function unlockAudio(){
+  ensureAudio();
+  if(audio&&!audioPinged){
+    audioPinged=true;
+    try{const b=audio.createBuffer(1,1,22050),s=audio.createBufferSource();s.buffer=b;s.connect(audio.destination);s.start(0);}catch(e){}
+  }
+}
+// Без жеста только будим уже созданный контекст.
+function wakeAudio(){applyAudioSession();kickAudio();}
+// Контекст в iOS создаётся/просыпается только внутри жеста (в т.ч. в iframe Telegram).
+(function bindAudioUnlock(){
+  if(typeof window==='undefined')return;
+  const events=['touchstart','touchend','pointerdown','pointerup','mousedown','click','keydown'];
+  for(let i=0;i<events.length;i++)window.addEventListener(events[i],unlockAudio,true);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)wakeAudio();});
+  window.addEventListener('focus',wakeAudio);
+  window.addEventListener('pageshow',wakeAudio);
+})();
 function beep(freq,dur,type,vol,toFreq){if(!audio||muted)return;try{const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type=type||'square';o.frequency.setValueAtTime(freq,t);if(toFreq)o.frequency.exponentialRampToValueAtTime(Math.max(20,toFreq),t+dur);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+dur+.03);}catch(e){}}
 function sndHit(){beep(190,.06,'square',.05,90);}
 function sndHeavy(){beep(130,.12,'sawtooth',.06,55);setTimeout(()=>beep(320,.07,'square',.04,120),20);}

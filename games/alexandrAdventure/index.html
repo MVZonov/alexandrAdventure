@@ -43,17 +43,17 @@
 
   .controls{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none}
   #game[data-scene="playing"] .controls{display:block}
-  .pad{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}
-  .pad-left{left:calc(16px + env(safe-area-inset-left))}
-  .pad-right{right:calc(16px + env(safe-area-inset-right))}
-  .btn-pad{pointer-events:auto;width:clamp(68px,17vmin,100px);height:clamp(68px,17vmin,100px);border-radius:50%;
-    border:2px solid rgba(255,255,255,.5);background:rgba(12,24,42,.42);color:#fff;
-    font-size:clamp(18px,3.6vmin,26px);line-height:1;display:grid;place-items:center;
+  .pad{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px}
+  .pad-left{left:calc(14px + env(safe-area-inset-left))}
+  .pad-right{right:calc(14px + env(safe-area-inset-right))}
+  .btn-pad{pointer-events:auto;width:clamp(82px,24vmin,112px);height:clamp(82px,24vmin,112px);border-radius:50%;
+    border:2px solid rgba(255,255,255,.62);background:rgba(12,24,42,.56);color:#fff;
+    font-size:clamp(24px,4.8vmin,34px);line-height:1;display:grid;place-items:center;
     backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);touch-action:none;cursor:pointer;
     box-shadow:0 6px 16px rgba(0,0,0,.22);transition:transform .06s,background .12s,border-color .12s}
   .btn-pad.active{background:rgba(255,204,77,.8);border-color:#fff;color:#16243a;transform:scale(.94)}
-  .btn-jump{width:clamp(82px,20vmin,120px);height:clamp(82px,20vmin,120px);
-    background:rgba(255,204,77,.34);border-color:rgba(255,204,77,.85);font-size:clamp(20px,4.4vmin,30px)}
+  .btn-jump{width:clamp(100px,28vmin,132px);height:clamp(100px,28vmin,132px);
+    background:rgba(255,204,77,.42);border-color:rgba(255,204,77,.9);font-size:clamp(26px,5.6vmin,38px)}
 
   .screen{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:18px;
     background:radial-gradient(130% 120% at 50% 12%,rgba(24,48,84,.93),rgba(4,8,16,.97))}
@@ -260,6 +260,31 @@
   #screen-brief #panel-vitya{height:104px!important}
   #screen-brief #panel-vitya .panel-photo{width:92px!important;height:100px!important}
   #screen-win .panel-photo{width:clamp(64px,14vmin,88px)!important}
+  /* Очень низкий экран (Android в шапке Telegram): комиксы не режем, а прокручиваем */
+  @media (max-height:320px){
+    #screen-brief .comic-page, #screen-win .comic-page{
+      height:100%!important;max-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important;
+      justify-content:flex-start!important;gap:4px!important;padding:0 0 4px!important;-webkit-overflow-scrolling:touch;
+    }
+    #screen-brief .comic-strip, #screen-win .comic-strip{height:auto!important;flex:0 0 auto!important;overflow:visible!important;gap:6px!important}
+    #screen-brief .panel, #screen-win .panel{height:auto!important;min-height:72px!important;overflow:visible!important;padding:4px!important}
+    #screen-brief .bubble, #screen-win .bubble{max-height:none!important;overflow:visible!important}
+    #screen-brief .comic-caption, #screen-win .comic-caption{height:auto!important;overflow:visible!important}
+    #screen-brief .comic-logo, #screen-win .comic-logo{font-size:16px!important}
+    #screen-brief .panel-photo, #screen-win .panel-photo{height:auto!important;aspect-ratio:4/5}
+    #screen-brief .panel-photo{width:clamp(40px,10vmin,54px)!important}
+    #screen-brief #panel-vitya{height:auto!important;min-height:68px!important}
+    #screen-brief #panel-vitya .panel-photo{width:clamp(54px,12vmin,68px)!important;height:auto!important}
+    #screen-brief .btn-main, #screen-win .btn-main{align-self:center;flex:0 0 auto}
+    #screen-win .stats{gap:4px!important}
+    #screen-win .stat{padding:2px 7px!important}
+  }
+  @media (max-height:270px){
+    #screen-brief .panel, #screen-win .panel{min-height:62px!important}
+    #screen-brief .bubble{font-size:8.5px!important}
+    #screen-brief .comic-caption{font-size:9px!important}
+    #screen-brief .comic-logo, #screen-win .comic-logo{font-size:15px!important}
+  }
 </style>
 </head>
 <body>
@@ -811,20 +836,64 @@
     if (s !== 'playing') clearInput();
   }
 
+  var audioPinged = false;
+  // iOS: 'ambient' глушит переключатель «без звука», 'playback' играет и с ним.
+  function applyAudioSession() {
+    try {
+      if (window.navigator && navigator.audioSession) navigator.audioSession.type = 'playback';
+    } catch (e) {}
+  }
+  // iOS/WKWebView умеет состояние 'interrupted' — будим при любом != running.
+  function kickAudio() {
+    if (!audioCtx) return;
+    var st = audioCtx.state;
+    if (st === 'running' || st === 'closed') return;
+    try {
+      var p = audioCtx.resume();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
   function ensureAudio() {
+    applyAudioSession();
     try {
       if (!audioCtx) {
         var AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        var p = audioCtx.resume();
-        if (p && p.catch) p.catch(function () {});
-      }
+      kickAudio();
     } catch (e) {
       audioCtx = null;
     }
   }
+  function pingSilentAudio() {
+    if (!audioCtx) return;
+    try {
+      var b = audioCtx.createBuffer(1, 1, 22050);
+      var s = audioCtx.createBufferSource();
+      s.buffer = b;
+      s.connect(audioCtx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+  function unlockAudio() {
+    ensureAudio();
+    if (audioCtx && !audioPinged) { audioPinged = true; pingSilentAudio(); }
+  }
+  // Без жеста только будим уже созданный контекст.
+  function wakeAudio() {
+    applyAudioSession();
+    kickAudio();
+  }
+  (function bindAudioUnlock() {
+    if (typeof window === 'undefined') return;
+    var events = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'];
+    for (var i = 0; i < events.length; i++) window.addEventListener(events[i], unlockAudio, true);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) wakeAudio();
+    });
+    window.addEventListener('focus', wakeAudio);
+    window.addEventListener('pageshow', wakeAudio);
+  })();
 
   function tone(freq, freq2, dur, type, vol) {
     if (!audioCtx || muted) return;

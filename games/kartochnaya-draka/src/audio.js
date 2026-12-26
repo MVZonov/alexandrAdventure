@@ -12,8 +12,27 @@ const Snd = (function () {
   const BASS = [0, 0, 3, 3, 5, 5, 3, 0, -2, -2, 3, 3, 5, 5, 7, 5];
   const BEAT_LEN = 0.21;
 
+  let pinged = false;
+
+  // iOS: 'ambient' глушит переключатель «без звука», 'playback' играет и с ним.
+  function applySession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+
+  // iOS/WKWebView умеет состояние 'interrupted' — будим при любом != running.
+  function kick() {
+    if (!ctx) return;
+    const st = ctx.state;
+    if (st === 'running' || st === 'closed') return;
+    try {
+      const p = ctx.resume();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function ensure() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); return; }
+    applySession();
+    if (ctx) { kick(); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -25,7 +44,38 @@ const Snd = (function () {
       musicGain.gain.value = musicOn ? BASE_MUSIC_GAIN : 0;
       musicGain.connect(master);
     } catch (e) { ctx = null; }
+    kick();
   }
+
+  function pingSilent() {
+    if (!ctx) return;
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+
+  // Контекст в iOS создаётся/просыпается только внутри жеста.
+  function unlock() {
+    ensure();
+    if (ctx && !pinged) { pinged = true; pingSilent(); }
+  }
+  // Без жеста только будим уже созданный контекст.
+  function wake() {
+    applySession();
+    if (ctx) kick();
+  }
+  (function bindUnlock() {
+    if (typeof window === 'undefined') return;
+    const events = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'];
+    for (let i = 0; i < events.length; i++) window.addEventListener(events[i], unlock, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+  })();
 
   function tone(freq, dur, type, vol, dest, slide) {
     if (!ctx) return;

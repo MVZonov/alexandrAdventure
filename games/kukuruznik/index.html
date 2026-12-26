@@ -398,8 +398,29 @@ const Snd = (function () {
                 0, 0, 7, 0, 0, 0, 7, 0, 5, 5, 12, 5, 7, 7, 7, 7];
   const BEAT_LEN = 0.17;
 
+  let pinged = false;
+
+  // iOS: по умолчанию Web Audio идёт через audio session 'ambient', которую
+  // глушит переключатель «без звука». 'playback' играет даже с ним.
+  function applySession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
+  }
+
+  // iOS/WKWebView умеет состояние 'interrupted' (вкладка, звонок, блокировка),
+  // поэтому будим контекст при любом состоянии, кроме running/closed.
+  function kick() {
+    if (!ctx) return;
+    const st = ctx.state;
+    if (st === 'running' || st === 'closed') return;
+    try {
+      const p = ctx.resume();
+      if (p && p.catch) p.catch(function () {});
+    } catch (e) {}
+  }
+
   function ensure() {
-    if (ctx) { if (ctx.state === 'suspended') ctx.resume().catch(function () {}); return; }
+    applySession();
+    if (ctx) { kick(); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
@@ -411,7 +432,41 @@ const Snd = (function () {
       musicGain.gain.value = musicOn ? MUSIC_VOL : 0;
       musicGain.connect(master);
     } catch (e) { ctx = null; }
+    kick();
   }
+
+  function pingSilent() {
+    if (!ctx) return;
+    try {
+      const b = ctx.createBuffer(1, 1, 22050);
+      const s = ctx.createBufferSource();
+      s.buffer = b;
+      s.connect(ctx.destination);
+      s.start(0);
+    } catch (e) {}
+  }
+
+  // Контекст в iOS создаётся/просыпается только внутри жеста. Слушаем все
+  // варианты первого касания в capture-фазе (в т.ч. внутри iframe мини-приложения).
+  function unlock() {
+    ensure();
+    if (ctx && !pinged) { pinged = true; pingSilent(); }
+  }
+  // Без жеста только будим уже созданный контекст — новый AudioContext
+  // на iOS всё равно не запустится до касания.
+  function wake() {
+    applySession();
+    if (ctx) kick();
+  }
+  function bindUnlock() {
+    if (typeof window === 'undefined') return;
+    const events = ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'mousedown', 'click', 'keydown'];
+    for (let i = 0; i < events.length; i++) window.addEventListener(events[i], unlock, true);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) wake(); });
+    window.addEventListener('focus', wake);
+    window.addEventListener('pageshow', wake);
+  }
+  bindUnlock();
 
   function tone(freq, dur, type, vol, dest, slide) {
     if (!ctx) return;
@@ -1551,6 +1606,7 @@ const Game = (function () {
 
   const keysDown = {};
   const pointers = new Set();
+  let touchId = null;
   const hudCache = { score: -1, best: -1, beer: -1, nuts: -1, chips: -1 };
 
   function updateMuteBtn() {
@@ -1592,6 +1648,7 @@ const Game = (function () {
     $('hud').classList.remove('hidden');
     $('btnPause').classList.remove('hidden');
     pointers.clear();
+    touchId = null;
     for (const k in keysDown) keysDown[k] = false;
     Game.startRun();
     updateHud(true);
@@ -1625,6 +1682,7 @@ const Game = (function () {
     Snd.stopMusic();
     updateStartMeta();
     pointers.clear();
+    touchId = null;
     for (const k in keysDown) keysDown[k] = false;
   }
 
@@ -1688,16 +1746,52 @@ const Game = (function () {
     save();
   }
 
+  function isButtonTarget(e) {
+    return !!(e.target && e.target.closest && e.target.closest('button'));
+  }
+
+  // Мышь и перо — через Pointer Events; касания — через Touch Events,
+  // потому что в iOS-iframe мини-приложения Pointer Events для touch ненадёжны.
   function onPointerDown(e) {
+    if (e.pointerType === 'touch') return;
     if (Game.S.state !== 'playing') return;
-    if (e.target && e.target.closest && e.target.closest('button')) return;
+    if (isButtonTarget(e)) return;
     if (e.pointerType === 'mouse' && e.button > 0) return;
     pointers.add(e.pointerId);
     Game.press();
   }
   function onPointerUp(e) {
+    if (e.pointerType === 'touch') return;
     pointers.delete(e.pointerId);
     if (pointers.size === 0) Game.release();
+  }
+
+  function findTouch(list, id) {
+    for (let i = 0; list && i < list.length; i++) {
+      if (list[i].identifier === id) return list[i];
+    }
+    return null;
+  }
+  function onTouchStart(e) {
+    if (Game.S.state !== 'playing') return;
+    if (isButtonTarget(e)) return;
+    if (touchId !== null) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    touchId = t.identifier;
+    if (e.cancelable) e.preventDefault();
+    Game.press();
+  }
+  function onTouchMove(e) {
+    if (touchId === null) return;
+    if (e.cancelable) e.preventDefault();
+  }
+  function onTouchEnd(e) {
+    if (touchId === null) return;
+    if (!findTouch(e.changedTouches, touchId)) return;
+    touchId = null;
+    Game.release();
+    if (e.cancelable) e.preventDefault();
   }
 
   function isTypingTarget(e) {
@@ -1725,7 +1819,11 @@ const Game = (function () {
     window.addEventListener('pointerdown', onPointerDown);
     window.addEventListener('pointerup', onPointerUp);
     window.addEventListener('pointercancel', onPointerUp);
-    window.addEventListener('blur', function () { pointers.clear(); Game.release(); });
+    window.addEventListener('touchstart', onTouchStart, { passive: false });
+    window.addEventListener('touchmove', onTouchMove, { passive: false });
+    window.addEventListener('touchend', onTouchEnd, { passive: false });
+    window.addEventListener('touchcancel', onTouchEnd, { passive: false });
+    window.addEventListener('blur', function () { pointers.clear(); touchId = null; Game.release(); });
 
     window.addEventListener('keydown', function (e) {
       if (isTypingTarget(e)) return;
