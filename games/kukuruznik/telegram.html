@@ -41,6 +41,8 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 #app {
   --sw: 390px;
   --sh: 844px;
+  /* iPhone: чёлка/камера (safe-area) + верхняя панель Telegram в fullscreen */
+  --safe-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
   position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(100vw, 62vh);
   width: min(100vw, 62dvh);
@@ -78,14 +80,14 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 
 /* ---------- HUD ---------- */
 #hud { position: absolute; inset: 0; z-index: 10; pointer-events: none; }
-.hud-left { position: absolute; left: calc(var(--sw) * 0.035); top: calc(var(--sh) * 0.018); }
+.hud-left { position: absolute; left: calc(var(--sw) * 0.035); top: calc(var(--sh) * 0.018 + var(--safe-top)); }
 .hud-chip {
   font-size: clamp(9px, calc(var(--sw) * 0.031), 14px); font-weight: 900; letter-spacing: .07em;
   color: #fff2c2; background: rgba(10, 30, 46, .55); border: 1px solid var(--line);
   border-radius: 999px; padding: 4px 10px; text-shadow: 0 1px 2px rgba(0,0,0,.5); white-space: nowrap;
 }
 .hud-center {
-  position: absolute; left: 50%; top: calc(var(--sh) * 0.014); transform: translateX(-50%);
+  position: absolute; left: 50%; top: calc(var(--sh) * 0.014 + var(--safe-top)); transform: translateX(-50%);
   display: flex; flex-direction: column; align-items: center; gap: 3px;
 }
 .hud-score {
@@ -103,7 +105,7 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 .hud-item { display: inline-flex; align-items: center; gap: 4px; }
 .hud-item svg { width: clamp(15px, calc(var(--sw) * 0.047), 22px); height: clamp(15px, calc(var(--sw) * 0.047), 22px); display: block; }
 #topBtns {
-  position: absolute; top: calc(var(--sh) * 0.018); right: calc(var(--sw) * 0.035);
+  position: absolute; top: calc(var(--sh) * 0.018 + var(--safe-top)); right: calc(var(--sw) * 0.035);
   z-index: 50; display: flex; gap: 8px;
 }
 
