@@ -44,16 +44,17 @@
   .controls{position:absolute;left:0;right:0;bottom:0;pointer-events:none;display:none}
   #game[data-scene="playing"] .controls{display:block}
   .pad{position:absolute;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px}
-  .pad-left{left:calc(4px + env(safe-area-inset-left))}
-  .pad-right{right:calc(4px + env(safe-area-inset-right))}
+  /* Прижаты к самым краям экрана: на iPhone safe-area больше не сдвигает их в геймплей */
+  .pad-left{left:2px}
+  .pad-right{right:2px}
   .btn-pad{pointer-events:auto;width:clamp(82px,24vmin,112px);height:clamp(82px,24vmin,112px);border-radius:50%;
-    border:2px solid rgba(255,255,255,.42);background:rgba(12,24,42,.26);color:#fff;
+    border:2px solid rgba(255,255,255,.32);background:rgba(12,24,42,.14);color:#fff;
     font-size:clamp(24px,4.8vmin,34px);line-height:1;display:grid;place-items:center;
-    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);touch-action:none;cursor:pointer;
-    box-shadow:0 6px 16px rgba(0,0,0,.16);transition:transform .06s,background .12s,border-color .12s}
-  .btn-pad.active{background:rgba(255,204,77,.6);border-color:rgba(255,255,255,.85);color:#16243a;transform:scale(.94)}
+    touch-action:none;cursor:pointer;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);transition:transform .06s,background .12s,border-color .12s}
+  .btn-pad.active{background:rgba(255,204,77,.5);border-color:rgba(255,255,255,.75);color:#16243a;transform:scale(.94)}
   .btn-jump{width:clamp(100px,28vmin,132px);height:clamp(100px,28vmin,132px);
-    background:rgba(255,204,77,.16);border-color:rgba(255,204,77,.58);font-size:clamp(26px,5.6vmin,38px)}
+    background:rgba(255,204,77,.08);border-color:rgba(255,204,77,.38);font-size:clamp(26px,5.6vmin,38px)}
 
   .screen{position:absolute;inset:0;z-index:6;display:none;align-items:center;justify-content:center;padding:18px;
     background:radial-gradient(130% 120% at 50% 12%,rgba(24,48,84,.93),rgba(4,8,16,.97))}
