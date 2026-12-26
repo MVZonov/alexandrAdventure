@@ -251,8 +251,10 @@
           if (!keysDown[code]) { keysDown[code] = true; Game.press(); }
         } else if (Game.S.state === 'attract' && code === 'Space' && !$('screenStart').classList.contains('hidden')) {
           Snd.ensure(); startGame();
-        } else if (Game.S.state === 'dead' && (code === 'Space' || code === 'Enter')) {
+        } else if (Game.S.state === 'dead' && code === 'Space') {
           startGame();
+          keysDown[code] = true;
+          Game.press();
         }
         return;
       }

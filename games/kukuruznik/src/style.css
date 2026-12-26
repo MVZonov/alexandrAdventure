@@ -35,11 +35,11 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
 #app {
   --sw: 390px;
   --sh: 844px;
-  /* iPhone: зона с камерой (safe-area) или интерфейс Telegram — что больше.
+  /* iPhone: зона с камерой (safe-area) или интерфейс мини-аппа — что больше.
      Для центральных очков (не суммируем, иначе слишком низко). */
   --safe-top: max(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)), var(--tg-content-safe-area-inset-top, 0px));
   /* Для угловых элементов (рекорд слева, пауза/звук справа): полная высота
-     зоны камеры + кнопок Telegram (Back слева и меню справа), чтобы не перекрывались. */
+     зоны камеры + кнопок Back и меню (слева и справа), чтобы не перекрывались. */
   --tg-ui-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + var(--tg-content-safe-area-inset-top, 0px));
   position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%);
   width: min(100vw, 62vh);
@@ -48,8 +48,8 @@ button { font-family: inherit; cursor: pointer; color: inherit; }
   overflow: hidden; background: #4aa4e4;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, .06), 0 0 70px rgba(0, 0, 0, .65);
 }
-/* iOS Telegram: кнопки Back/меню сидят в верхних углах ниже safe-area, а content-safe-area
-   в fullscreen может приходить нулевым. Класс tg-ios ставит telegram-мостик (game-bridge.html);
+/* iOS-мини-апп: кнопки Back/меню сидят в верхних углах ниже safe-area, а content-safe-area
+   в fullscreen может приходить нулевым. Класс tg-ios ставит мостик (game-bridge.html);
    угловым элементам даём гарантированный запас 56px под эти кнопки. */
 html.tg-ios #app {
   --tg-ui-top: calc(var(--tg-safe-area-inset-top, env(safe-area-inset-top, 0px)) + max(var(--tg-content-safe-area-inset-top, 0px), 56px));
