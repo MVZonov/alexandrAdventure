@@ -238,7 +238,12 @@
     window.addEventListener('touchmove', onTouchMove, { passive: false });
     window.addEventListener('touchend', onTouchEnd, { passive: false });
     window.addEventListener('touchcancel', onTouchEnd, { passive: false });
-    window.addEventListener('blur', function () { pointers.clear(); touchId = null; Game.release(); });
+    window.addEventListener('blur', function () {
+      pointers.clear();
+      touchId = null;
+      for (const k in keysDown) keysDown[k] = false;
+      Game.release();
+    });
 
     window.addEventListener('keydown', function (e) {
       if (isTypingTarget(e)) return;
@@ -273,7 +278,8 @@
       const code = e.code;
       if (code === 'Space' || code === 'ArrowUp' || code === 'KeyW') {
         keysDown[code] = false;
-        if (Game.S.state === 'playing') Game.release();
+        const stillHeld = keysDown.Space || keysDown.ArrowUp || keysDown.KeyW;
+        if (Game.S.state === 'playing' && !stillHeld) Game.release();
       }
     });
 
