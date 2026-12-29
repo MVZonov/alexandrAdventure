@@ -2,7 +2,7 @@
 
 Хаб-страница для всех пяти игр серии внутри Telegram под одним ботом **Alexandr_adventure_bot**: на старте — выбор игры. В Telegram выбранная игра открывается **отдельной страницей во весь экран (без вложенного `iframe`)** — так надёжнее работают касания и звук на iOS; на странице игры мостик (вставляется `prepare-site.js`) показывает нативную кнопку «Назад» (`BackButton`) и возвращает в список игр. Вне Telegram (обычный браузер) игра открывается во встроенном `iframe` под панелью с кнопкой «‹ Все игры».
 
-С 26.12.2026 серия распространяется **только как Telegram Mini App**: APK для Android больше не собираются и не обновляются (старые APK-файлы в модулях — архив).
+С 26.12.2026 серия распространяется **только как Telegram Mini App**: APK для Android больше не собираются и не обновляются (старые APK-файлы в модулях — архив). Дополнительно сайт можно установить как **PWA** из Safari/Chrome на домашний экран (иконка, запуск на весь экран, офлайн-кэш) — service worker при этом регистрируется только вне Telegram и не вмешивается в работу мини-аппа.
 
 ## Состав
 
@@ -13,7 +13,10 @@
 | `icons/` | иконки 128×128 для карточек: `kukuruznik.png`, `friday.png`, `brawl.png`, `chukhonya.png`, `polvtorogo.png` |
 | `build.js` | встраивает иконки в base64 и собирает `index.html` |
 | `index.html` | собранный хаб (один файл, ~156 КБ) |
-| `prepare-site.js` | собирает каталог для публикации: `index.html` (с подставленной версией `__SITE_VER__`) + `games/<id>/index.html` для пяти игр (с вставленным мостиком) |
+| `prepare-site.js` | собирает каталог для публикации: `index.html` (с подставленной версией `__SITE_VER__`) + `games/<id>/index.html` для пяти игр (с вставленным мостиком), а также PWA-файлы в корень `_site` (`manifest.json`, `sw.js` с версией, `pwa/icons/*.png`) |
+| `pwa/manifest.json` | web-app manifest: `standalone`, `start_url`/`scope` = `./` (подпапка GitHub Pages), иконки 192/512/maskable |
+| `pwa/sw.template.js` | шаблон service worker: `__SITE_VER__` в имени кэша; network-first для HTML/игр, cache-first для статики, чужие origin не перехватывает |
+| `pwa/icons/` | PWA-иконки: `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png` (180×180) |
 
 ## Что умеет
 
@@ -22,6 +25,7 @@
 - на странице игры мостик `game-bridge.html`: `ready()`, `expand()`, `disableVerticalSwipes()`, `BackButton.show()`, по `backButtonClicked` — `BackButton.hide()` и переход на `../../` (список игр); fullscreen при необходимости включается по первому касанию; на iOS мостик добавляет `html.tg-ios`, чтобы «Кукурузник» заложил запас под нативные кнопки Back и меню;
 - HUD «Кукурузника» в Telegram/iOS: центральные очки и счётчики — `max(safe-area, content-safe-area)` (под панелью с камерой), углы (рекорд, пауза/звук) — `safe-area + max(content-safe-area, 56px)` по классу `html.tg-ios`, так как в fullscreen `content-safe-area` может прийти нулевым;
 - вне Telegram хаб работает как обычная страница: игра открывается в `iframe` под панелью с кнопкой «‹ Все игры», названием и подсказкой об ориентации;
+- PWA вне Telegram: в `<head>` хаба подключены `manifest.json`, `apple-touch-icon` и apple-мета; service worker `sw.js` регистрируется только при `!inTg`, кэширует при установке хаб, manifest и иконки, страницы игр — по мере первого открытия (HTML/игры — network-first, статика — cache-first); в Telegram SW не регистрируется и мини-апп работает как раньше;
 - Telegram WebApp: `ready()`, `expand()`, `disableVerticalSwipes()`, цвет шапки и фона `#0b1a2c`, `BackButton.show()/hide()` + `backButtonClicked`, `requestFullscreen()` при открытии игры и `exitFullscreen()` при возврате (Bot API 8.0+), лёгкая виброотдача;
 - безопасные зоны: `--sa-top/--sa-bottom/--sa-left/--sa-right` = `--tg-safe-area-inset-*` + `--tg-content-safe-area-inset-*` (с fallback на `env(safe-area-inset-*)`); используются в отступах `#home` и `#playerBar`, высота окна — `--tg-viewport-stable-height` (fallback `100dvh`);
 - звук на iOS: при открытии игры хаб выставляет `navigator.audioSession.type = 'playback'`, а каждая игра дополнительно сама разблокирует `AudioContext` по жесту и будит его из состояния `interrupted` (см. ниже);
@@ -55,6 +59,15 @@
 
 **Вне Telegram (обычный браузер).** Классы `in-tg` и `tg-ios` не добавляются; хаб открывает игру во встроенном `iframe` с панелью и кнопкой «‹ Все игры»; safe-area берётся из `env(safe-area-inset-*)`; звук разблокируется по первому жесту.
 
+## PWA (установка из браузера, вне Telegram)
+
+Сайт можно добавить на домашний экран без магазинов приложений: на iPhone — Safari → «Поделиться» → «На экран „Домой“», на Android — Chrome → «Установить приложение» / «Добавить на главный экран». Приложение откроется в `standalone` на весь экран; после первого открытия хаб и посещённые игры работают офлайн.
+
+- `games/tma/prepare-site.js` кладёт в корень `_site`: `manifest.json`, `sw.js` (в `sw.template.js` подставляется `__SITE_VER__` в имя кэша `sanya-pwa-<версия>`), `pwa/icons/*.png`.
+- В `games/tma/src/index.template.html` после вычисления `inTg` service worker регистрируется **только если `!inTg`**; в Telegram WebView SW не создаётся, поэтому логика Mini App (`in-tg`, отдельные страницы игр, `BackButton`, fullscreen, `?v=`-сброс кэша) не меняется.
+- Стратегия SW: HTML и страницы игр — network-first (в онлайне всегда свежая версия, `?v=` не мешает; офлайн — из кэша; игра доступна офлайн после первого открытия), статика — cache-first; запросы на чужие origin (включая `telegram.org`) не перехватываются; старые кэши `sanya-pwa-*` удаляются при активации новой версии.
+- Исходные `games/<игра>/index.html` не меняются и остаются чистыми офлайн-файлами без PWA/Telegram-ссылок.
+
 ## Сборка и публикация
 
 ```powershell
@@ -83,3 +96,4 @@ Workflow `.github/workflows/tma.yml` при пуше в `main` (по путям 
 - **HUD «Кукурузника» (`test-hud-safe.js`, 390×844):** без вставок HUD у верха; iPhone fullscreen (safe-area 62, content-safe-area 46) — очки у панели с камерой, углы на 108+ px; iOS Telegram с нулевым content-safe-area и классом `html.tg-ios` — углы на 118+ px, центр не сдвигается; `ALL HUD SAFE-AREA TESTS PASSED`.
 - **Вёрстка (`probe-screens.js`):** 844×300, 800×340, 700×260, 720×250 — все экраны 4 игр (старт, брифинг/сюжет, геймплей/бой) без кнопок за пределами экрана.
 - **Регрессия «Кукурузника» (`test-kukuruznik-tma.js`):** `ALL TMA TESTS PASSED`, офлайн-сборка не содержит упоминаний Telegram/внешних ссылок, ошибок консоли нет.
+- **PWA (`test-pwa.js`, HTTP-стенд):** manifest/иконки на месте и совпадают по размерам (192, 512, maskable 512, apple 180), `sw.js` с версией `SITE_VER` без плейсхолдера; вне Telegram SW активен со scope сайта, кэширует ядро и посещённую игру, онлайн перезапрашивает HTML (network-first, в т.ч. `?v=`), офлайн отдаёт хаб и посещённую игру из кэша; в моке Telegram SW **не** регистрируется, переход на страницу игры работает как раньше; ошибок консоли нет — `ALL PWA TESTS PASSED`.

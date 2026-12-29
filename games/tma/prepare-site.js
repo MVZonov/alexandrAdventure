@@ -30,4 +30,23 @@ for (const [src, dst] of copies) {
   fs.writeFileSync(to, html);
   console.log('copied', src, '->', dst);
 }
+
+// PWA: manifest и иконки в корне сайта, service worker — в корне (scope = весь сайт).
+// Нужны для установки приложения из Safari/Chrome без магазинов; в Telegram не используются.
+const pwaDir = path.join(__dirname, 'pwa');
+const manifest = JSON.parse(fs.readFileSync(path.join(pwaDir, 'manifest.json'), 'utf8'));
+fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+const swTemplate = fs.readFileSync(path.join(pwaDir, 'sw.template.js'), 'utf8');
+if (!swTemplate.includes('__SITE_VER__')) throw new Error('sw.template.js: missing __SITE_VER__');
+fs.writeFileSync(path.join(out, 'sw.js'), swTemplate.split('__SITE_VER__').join(ver));
+const iconsSrc = path.join(pwaDir, 'icons');
+const iconsDst = path.join(out, 'pwa', 'icons');
+fs.mkdirSync(iconsDst, { recursive: true });
+const pwaIcons = [];
+for (const file of fs.readdirSync(iconsSrc)) {
+  if (!file.toLowerCase().endsWith('.png')) continue;
+  fs.copyFileSync(path.join(iconsSrc, file), path.join(iconsDst, file));
+  pwaIcons.push(file);
+}
+console.log('PWA ready: manifest.json, sw.js, icons:', pwaIcons.join(', '));
 console.log('site ready:', out, 'ver:', ver);
